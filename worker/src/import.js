@@ -43,7 +43,7 @@ export async function syncSettings(env) {
 export async function reportSheetId(env, ministry, create) {
   if (ministry.report_sheet_id) return ministry.report_sheet_id;
   const files = await listChildren(env, ministry.id);
-  let f = files.find(x => x.name === REPORT_NAME && x.mimeType === 'application/vnd.google-apps.spreadsheet');
+  let f = files.find(x => x.name.startsWith(REPORT_NAME) && x.mimeType === 'application/vnd.google-apps.spreadsheet');
   if (!f && create) {
     const xlsx = files.find(x => x.name === 'Звіт.xlsx') || files.find(x => x.mimeType === XLSX);
     if (!xlsx) throw new Error(`У папці «${ministry.name}» не знайдено «Звіт.xlsx».`);
