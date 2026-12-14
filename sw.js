@@ -1,7 +1,8 @@
 // Службовий воркер «Звіту по витратах»: швидке відкриття і сторінка без інтернету.
 // Кешується лише сама сторінка й іконки; дані (Google Apps Script, Google Диск) — ніколи.
-const CACHE = 'zvit-v22';
-const SHELL = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CACHE = 'zvit-v23';
+const SHELL = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'qr-worker.js', 'vendor/jsQR.js']; // зчитування QR-коду чека працює й без інтернету
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

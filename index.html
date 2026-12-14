@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-8RykwZ+CAmx473q3NhixNrPenTz5byC/QENyQ+8jn0I=' 'sha256-dK3C4Oo+m9mFpSHgQw1z2mP7ELWx9GTdnH8ijQ12+Qo='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-8RykwZ+CAmx473q3NhixNrPenTz5byC/QENyQ+8jn0I=' 'sha256-QiCHHlf5z30uVwU02Ytl0X27xB5zsiAcCjHd9tniurI='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Звіт по витратах · УБЦ</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
@@ -94,7 +94,7 @@
     .balance.owed b, .kpi.owed b { color: var(--err); }
 
     label { display: block; font-weight: 500; font-size: 13px; color: var(--muted); margin: 16px 0 6px; }
-    .hint { font-weight: 400; color: var(--faint); }
+    .hint { font-weight: 400; color: var(--muted); }
     input, select, textarea {
       width: 100%; padding: 12px 13px; font: inherit; font-size: 16px; color: var(--text);
       background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
@@ -203,7 +203,7 @@
     .tabbar button, .tabbar a {
       text-decoration: none; cursor: pointer;
       flex: 0 1 160px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0;
-      font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--faint);
+      font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--muted);
       background: transparent; border: 0; border-radius: 10px; min-height: 54px;
     }
     .tabbar button svg, .tabbar a svg { width: 22px; height: 22px; }
@@ -251,7 +251,7 @@
     .cat + .cat { border-top: 1px solid var(--border); }
     .cat-top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
     .cat-name { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .cat-name small { color: var(--faint); font-weight: 400; margin-right: 5px; font-variant-numeric: tabular-nums; }
+    .cat-name small { color: var(--muted); font-weight: 400; margin-right: 5px; font-variant-numeric: tabular-nums; }
     .cat-val { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
     .track { height: 6px; margin-top: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .fill { height: 100%; border-radius: 999px; background: var(--accent); min-width: 2px; transition: width .5s ease; }
@@ -267,6 +267,27 @@
     .chart text { font-size: 10px; fill: var(--faint); font-family: inherit; font-variant-numeric: tabular-nums; }
     .chart text.cur { fill: var(--text); font-weight: 600; }
     .chart text.val { fill: var(--text); font-weight: 600; }
+    /* графік «Темп витрат»: факт — суцільна лінія, рівномірний план — пунктир, прогноз — крапки */
+    .chart .line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .chart .line.over { stroke: var(--err); }
+    .chart .area { fill: var(--text); opacity: .07; }
+    .chart .plan { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .chart .proj { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; }
+    .chart .proj.over { stroke: var(--err); }
+    .chart .ceil { stroke: var(--border-strong); stroke-width: 1; }
+    .chart .dot { fill: var(--text); stroke: var(--surface); stroke-width: 2; }
+    .chart .dot.over { fill: var(--err); }
+    .chart .xhair { stroke: var(--border-strong); stroke-width: 1; }
+    .chart .hit { fill: transparent; cursor: pointer; }
+    .chart .bar.future { fill: var(--surface-2) !important; }
+    .kpi.cash { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); }
+    .chart .mplan { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .burn-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .burn-leg b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .burn-leg b.warn { color: var(--warn); } .burn-leg b.bad { color: var(--err); } .burn-leg b.ok { color: var(--ok); }
+    .track { position: relative; }
+    .track .now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--text); opacity: .55; }
+    .cat .track { overflow: visible; }
     .chart .hit { fill: transparent; cursor: pointer; }
     .tip { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
       padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.35;
@@ -354,6 +375,7 @@
     #ministryBlock { margin-bottom: 14px; }
     .ministry-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
     .ministries { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    @media (min-width: 900px) { .ministries { flex-wrap: wrap; overflow: visible; } }
     .ministries::-webkit-scrollbar { display: none; }
     .ministries button {
       width: auto; flex: none; padding: 9px 14px; font-size: 14px; font-weight: 500; border-radius: 999px;
@@ -483,6 +505,12 @@
     .amt select { width: 78px; flex: none; }
     .rateHint { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .rateHint:empty { display: none; }
+    /* Сума й дата, зчитані з QR-коду чека */
+    .qrHint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .qrHint:empty { display: none; }
+    .qrfill { animation: qrfill 1.6s ease-out; }
+    @keyframes qrfill { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #2f6fed) 45%, transparent); } to { box-shadow: 0 0 0 3px transparent; } }
+    @media (prefers-reduced-motion: reduce) { .qrfill { animation: none; } }
     .is-split .category, .is-split .left { display: none; }
     .split-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
     .split-row select { flex: 1.7; min-width: 0; }
@@ -531,7 +559,7 @@
     :root {
       --bg: #f2f2ef; --surface: #ffffff; --surface-2: #f4f4f1;
       --border: #e6e6e3; --border-strong: #d2d2cd;
-      --text: #111113; --muted: #77777d; --faint: #ababb0;
+      --text: #111113; --muted: #6b6b71; --faint: #8e8e94;
       --accent: #2c64c9; --primary: #111113; --primary-text: #ffffff; --shadow: none;
       --ok: #1f8a57; --ok-bg: #e6f4ec; --err: #c7362b; --err-bg: #fbe9e7;
       --warn: #b7791f; --warn-bg: #fbf1df; --info: #2c64c9; --info-bg: #e8effb;
@@ -543,7 +571,7 @@
       :root:not([data-theme="light"]) {
         --bg: #000000; --surface: #141416; --surface-2: #1d1d20;
         --border: #26262a; --border-strong: #38383d;
-        --text: #f5f5f7; --muted: #8e8e93; --faint: #5c5c61;
+        --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b;
         --accent: #6f9cf0; --primary: #f5f5f7; --primary-text: #000000;
         --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
         --warn: #f0b24a; --warn-bg: rgba(240, 178, 74, .13); --info: #6f9cf0; --info-bg: rgba(111, 156, 240, .14);
@@ -555,7 +583,7 @@
     :root[data-theme="dark"] {
       --bg: #000000; --surface: #141416; --surface-2: #1d1d20;
       --border: #26262a; --border-strong: #38383d;
-      --text: #f5f5f7; --muted: #8e8e93; --faint: #5c5c61;
+      --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b;
       --accent: #6f9cf0; --primary: #f5f5f7; --primary-text: #000000;
       --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
       --warn: #f0b24a; --warn-bg: rgba(240, 178, 74, .13); --info: #6f9cf0; --info-bg: rgba(111, 156, 240, .14);
@@ -607,7 +635,7 @@
     .pace-track > i { display: block; height: 100%; border-radius: 99px; background: var(--text); min-width: 4px; }
     .pace-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--warn); }
     .pace-mark span { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
-      font-size: 10.5px; font-weight: 600; color: var(--warn); white-space: nowrap; }
+      font-size: 11px; font-weight: 600; color: var(--warn); white-space: nowrap; }
     .pace-leg { display: flex; justify-content: space-between; gap: 10px; margin-top: 9px; font-size: 12.5px; color: var(--muted);
       font-variant-numeric: tabular-nums; }
 
@@ -696,15 +724,17 @@
     .tabbar { background: color-mix(in srgb, var(--bg) 84%, transparent);
       backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
     .tabbar button.on svg { color: var(--text); }
-    .tabbar a.support, .tabbar a.support:hover { color: var(--tg); background: transparent; }
+    .tabbar a.support, .tabbar a.support:hover { color: var(--muted); background: transparent; }
+    .tabbar a.support svg { color: var(--tg); }
 
     /* аналітика */
     .kpi b { font-size: 24px; letter-spacing: -0.035em; }
     .sec-head h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; }
     .fill { background: var(--text); }
     .track { background: var(--surface-2); }
-    .chart .bar { fill: var(--faint); }
-    .chart .bar.active { fill: var(--text); }
+    .chart .bar { fill: var(--text); }
+    .chart .bar.active { fill: var(--accent); }
+    .chart text { fill: var(--muted); font-size: 11px; }
     .op { gap: 13px; }
     .op-ico { width: 38px; height: 38px; border-radius: 12px; font-weight: 700; font-size: 14px; }
     .op-ico.inc { background: var(--ok-bg); color: var(--ok); }
@@ -724,6 +754,10 @@
     .st.nr { background: var(--err-bg); color: var(--err); display: inline-block; margin-top: 3px; }
     .chk { border: 0; background: var(--surface-2); color: var(--text); padding: 5px 11px; }
     .chk.del { border: 0; }
+    /* «Видалити» — тиха текстова кнопка, а не червона плашка під пальцем; червоніє лише при наведенні */
+    .op .chk { min-height: 36px; }
+    .op .chk.del { background: transparent; color: var(--muted); padding-left: 4px; padding-right: 4px; }
+    .op .chk.del:hover { color: var(--err); }
     .hist-tools input[type=search] { border-radius: 11px; }
 
     /* адмінка */
@@ -738,7 +772,6 @@
     @media (min-width: 900px) {
       .tabbar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
       .tabbar::before { content: "УБЦ · Звіт"; }
-      .tabbar a.support { background: color-mix(in srgb, var(--tg) 12%, transparent); }
       .tb-brand h1 { font-size: 30px; }
       .ver { padding-bottom: 30px; margin-left: var(--side); }
     }
@@ -750,8 +783,17 @@
       .sub-main > *, .sub-side > * { order: 5; }
       #hero { order: 1; }
       #attnBox { order: 2; margin-bottom: 14px; }
-      #order { order: 3; }
-      #balance { order: 4; }
+      /* форма одразу після огляду — заради неї сторінку й відкривають; гроші на руках — нижче */
+      #order { order: 6; margin-top: 14px; }
+      #balance { order: 6; }
+      #recentBox { order: 7; }
+      /* «Надіслати» з'являється, коли в картці вже щось є */
+      body.nothing-to-send .dock { display: none; }
+    }
+    /* вузький телефон: дата й сума — кожна на всю ширину, щоб суму було видно повністю */
+    @media (max-width: 520px) {
+      .row { flex-wrap: wrap; }
+      .row > div, .row > div:first-child { flex: 1 1 100%; }
     }
 
 
@@ -873,7 +915,7 @@
       background: var(--primary); color: var(--primary-text); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
     .umenu { position: absolute; right: 16px; top: calc(100% + 6px); z-index: 40; width: min(300px, calc(100vw - 32px)); padding: 6px;
       border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 36px rgba(0,0,0,.18); }
-    .avatar.mc { background: var(--mc); color: #fff; }
+    .avatar.mc { background: var(--mc); color: var(--bg); } /* темний текст на яскравому кольорі в темній темі, світлий — у світлій */
     .toast.err { background: var(--err); color: #fff; }
     .um-who { padding: 10px 12px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; font-size: 13px; color: var(--muted); word-break: break-all; }
     .um-who b { display: block; color: var(--text); font-size: 15px; font-weight: 600; word-break: normal; }
@@ -1031,12 +1073,18 @@
     <div class="kpis" id="kpis"><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div></div>
 
     <section class="card">
-      <div class="sec-head"><h2>По категоріях</h2><span class="hint">витрачено / бюджет</span></div>
+      <div class="sec-head"><h2>Темп витрат</h2><span class="hint">з 1 жовтня, наростаючим підсумком</span></div>
+      <div class="chart burn" id="burnChart"></div>
+      <div class="burn-leg" id="burnLeg"></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><h2>По категоріях</h2><span class="hint">витрачено / бюджет · риска — сьогодні</span></div>
       <div id="catList"><span class="sk"></span><span class="sk" style="width:80%"></span><span class="sk" style="width:60%"></span></div>
     </section>
 
     <section class="card">
-      <div class="sec-head"><h2>По місяцях</h2><span class="hint">витрати, ₴ · торкніться стовпчика</span></div>
+      <div class="sec-head"><h2>По місяцях</h2><span class="hint">витрати, ₴ · пунктир — бюджет на місяць</span></div>
       <div class="chart" id="monthChart"></div>
       <table class="sr-only" id="monthTable"></table>
     </section>
@@ -1088,7 +1136,7 @@
     <div id="admDetail" class="hidden"></div>
   </div>
 </main>
-<div class="ver" id="ver">версія 14.11.2026 · 11:10</div>
+<div class="ver" id="ver">версія 14.12.2026 · 18:42</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -1159,6 +1207,7 @@
       </div>
     </div>
     <div class="rateHint"></div>
+    <div class="qrHint"></div>
 
     <div class="expOnly">
       <label>Категорія</label>
@@ -1642,7 +1691,7 @@
           // Мінус = лідер витратив більше, ніж отримав авансів → церква має відшкодувати.
           const owed = data.balance.amount < 0;
           $('balance').classList.toggle('owed', owed);
-          $('balance').innerHTML = `<span class="k">${owed ? 'До відшкодування' : 'На руках'}</span><b>${uah(Math.abs(data.balance.amount))}</b><span class="hint">${owed ? 'витрачено більше, ніж отримано авансів' : 'баланс на кінець'} · ${esc(data.balance.month)}</span>`;
+          $('balance').innerHTML = `<span class="k">${owed ? 'До відшкодування' : 'На руках'}</span><b>${uah(Math.abs(data.balance.amount))}</b><span class="hint">${owed ? 'витрачено більше, ніж отримано авансів — церква поверне різницю' : 'аванси, на які ще немає чеків — це не залишок бюджету'} · ${esc(data.balance.month)}</span>`;
           $('balance').classList.remove('hidden');
         }
         renderDashboard(data);
@@ -1657,11 +1706,13 @@
     showLeft(card);
   }
 
+  const catLabel = n => { const m = String(n).trim().match(/^(\d{3,})\s+(.+)$/); return m ? `${m[2]} (${m[1]})` : String(n).trim(); };
   /** Список категорій бюджету в <select>; keep — що лишити обраним. */
   function fillSelect(sel, keep) {
     keep = keep === undefined ? sel.value : keep;
     sel.innerHTML = '<option value="">Оберіть категорію</option>' +
-      categories.map(c => `<option value="${esc(c.name)}">${esc(c.name.trim())}</option>`).join('');
+      // Волонтерам код рахунку («3401») нічого не каже: спершу назва, код — у дужках у кінці.
+      categories.map(c => `<option value="${esc(c.name)}">${esc(catLabel(c.name))}</option>`).join('');
     const hit = categories.find(c => c.name === keep) || categories.find(c => c.name.trim() === String(keep || '').trim());
     if (hit) sel.value = hit.name;
   }
@@ -1710,11 +1761,12 @@
       ['Витрачено', spent, `${pct}% бюджету`],
       ['Залишок', plan - spent, plan - spent < 0 ? 'бюджет перевищено' : 'до кінця року'],
       d.balance && d.balance.amount < 0
-        ? ['До відшкодування', -d.balance.amount, `авансів: ${uah(advances)}`, 'owed']
-        : ['На руках', d.balance ? d.balance.amount : null, `авансів: ${uah(advances)}`],
+        ? ['До відшкодування', -d.balance.amount, 'витрачено більше за аванси', 'owed']
+        : ['На руках', d.balance ? d.balance.amount : null, `аванси без чеків · усього авансів ${uah(advances)}`, 'cash'],
     ].map(([k, v, sub, cls]) => `<div class="kpi ${cls || ''}"><div class="k">${k}</div>` +
       `<b${v === null ? '' : ` data-v="${v}"`}>${v === null ? '—' : uah(v)}</b><div class="sub">${sub}</div></div>`).join('');
 
+    const nowPct = (yearShare() * 100).toFixed(1);
     $('catList').innerHTML = cats.length ? cats.map((c, ci) => {
       const code = (c.name.match(/^\d+/) || [''])[0];
       const name = c.name.replace(/^\d+\s*/, '').trim();
@@ -1724,12 +1776,12 @@
         <div class="cat-top"><span class="cat-name"><small>${esc(code)}</small>${esc(name)}</span>
           <span class="cat-val">${uah(c.spent)} / ${uah(c.plan)}</span></div>
         <div class="track" role="meter" aria-valuemin="0" aria-valuemax="${c.plan}" aria-valuenow="${c.spent}" aria-label="${esc(name)}">
-          <div class="fill" style="width:${Math.min(100, p).toFixed(1)}%;--i:${ci}"></div></div>
+          <div class="fill" style="width:${Math.min(100, p).toFixed(1)}%;--i:${ci}"></div><i class="now" style="left:${nowPct}%" aria-hidden="true"></i></div>
         ${over ? `<div class="over-tag">▲ перевищено на ${uah(c.spent - c.plan)}</div>` : ''}
       </div>`;
     }).join('') : '<div class="empty">Немає категорій у бюджеті</div>';
 
-    renderMonthChart(d.months || []);
+    renderCharts(d);
 
     hist.ops = d.ops || [];
     fillHistFilters(d);
@@ -1777,11 +1829,12 @@
       $('heroSum').innerHTML = `${whole}<span>,${kop} ₴</span>`;
       $('heroSum').classList.toggle('neg', left < 0);
       const ahead = used - share;
-      const pace = ahead > 0.05 ? '<b class="warn">швидше за план</b>' : '<b class="ok">в межах плану</b>';
+      // На скільки гривень витрачено більше, ніж «рівномірно» до сьогодні (рік із 1 жовтня).
+      const pace = ahead > 0.05 ? `<b class="warn">на ${uah(Math.round(ahead * plan))} швидше за рівномірний план</b>` : '<b class="ok">в межах плану</b>';
       $('heroSub').innerHTML = `з ${uah(plan)} · витрачено ${Math.round(used * 100)}% · ${pace}`;
       $('pace').innerHTML = `<div class="pace-track"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i>
           <div class="pace-mark" style="left:${(share * 100).toFixed(1)}%"><span>сьогодні</span></div></div>
-        <div class="pace-leg"><span>витрачено ${uah(spent)}</span><span>рік пройдено на ${Math.round(share * 100)}%</span></div>`;
+        <div class="pace-leg"><span>витрачено ${uah(spent)}</span><span>з 1 жовтня минуло ${Math.round(share * 100)}% року</span></div>`;
       $('hero').classList.remove('hidden');
       $('bsSum').textContent = uah(left);
       $('bsSum').classList.toggle('neg', left < 0);
@@ -1795,7 +1848,6 @@
     const ops = hist.ops || [];
     const noRc = ops.filter(o => o.expense > 0 && !o.receipt && !o.needsReceipt);
     const needRc = ops.filter(o => o.needsReceipt);
-    const waiting = ops.filter(o => o.status === 'submitted');
     const over = cats.filter(c => c.spent > c.plan);
     const ICO = {
       bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M12 8v4M12 15.5v.01"/></svg>',
@@ -1810,8 +1862,7 @@
     if (needRc.length) rows.push(item('bad', 'warn', `Потрібно звірити чек: ${needRc.length}`, 'додайте фото · ' + esc([needRc[0].description || needRc[0].category.replace(/^\d+\s*/, ''), uah(needRc[0].expense)].filter(Boolean).join(' · ')) + (needRc.length > 1 ? ` і ще ${needRc.length - 1}` : ''), 'needReceipt'));
     if (noRc.length) rows.push(item('bad', 'bad', `Без чека: ${noRc.length}`, esc([noRc[0].description || noRc[0].category.replace(/^\d+\s*/, ''), uah(noRc[0].expense)].filter(Boolean).join(' · ')) + (noRc.length > 1 ? ` і ще ${noRc.length - 1}` : ''), 'noReceipt'));
     if (over.length) rows.push(item('over', 'warn', `Перевищено бюджет: ${over.length} ${over.length === 1 ? 'категорія' : 'категорії'}`, esc(over.map(c => c.name.replace(/^\d+\s*/, '').trim()).slice(0, 2).join(', ')), 'over'));
-    if (waiting.length) rows.push(item('wait', 'info', `На перевірці: ${waiting.length}`, `на суму ${uah(waiting.reduce((a, o) => a + o.expense + o.income, 0))}`, 'submitted'));
-    if (!rows.length && ops.length) rows.push(item('ok', 'ok', 'Усе в порядку', 'усі витрати з чеками й перевірені', 'all'));
+    if (!rows.length && ops.length) rows.push(item('ok', 'ok', 'Усе в порядку', 'усі витрати з чеками, бюджет не перевищено', 'all'));
     $('attn').innerHTML = rows.join('');
     $('attnBox').classList.toggle('hidden', !rows.length);
   }
@@ -1825,7 +1876,7 @@
       const who = o.by && o.by !== ME ? ' · ' + esc(o.by.split('@')[0]) : '';
       const tag = o.needsReceipt
         ? `<button type="button" class="rc-add" data-act="photo" data-id="${esc(o.id)}">+ фото чека</button>`
-        : `<span class="st ${o.status}">${ST[o.status]}</span>`;
+        : stTag(o);
       const link = safeUrl(o.receipt) ? `<a class="op-link" href="${esc(safeUrl(o.receipt))}" target="_blank" rel="noopener">чек ↗</a>`
         : (o.expense > 0 && !o.needsReceipt ? '<span class="st nr">без чека</span>' : '');
       return `<div class="op">${opIcon(o)}<div class="op-main"><div class="op-title">${esc(title)}</div>
@@ -1893,6 +1944,8 @@
 
   // ---------- історія операцій (F5), редагування (F2), експорт (F7) ----------
   const ST = { submitted: 'Подано', checked: 'Перевірено', reimbursed: 'Відшкодовано' };
+  // Бухгалтери не позначають «перевірено», тож «Подано» стоїть на всьому — не показуємо його як мітку.
+  const stTag = o => o.status && o.status !== 'submitted' ? `<span class="st ${o.status}">${ST[o.status]}</span>` : '';
   const hist = { ops: [], q: '', month: '', status: '', cat: '', limit: 50 };
   const ICO_EXP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
   const ICO_INC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
@@ -1903,8 +1956,12 @@
     const months = (d.months || []).filter(m => hist.ops.some(o => o.month === m.name)).map(m => m.name);
     if (!months.includes(hist.month)) hist.month = '';
     $('histMonth').innerHTML = opt('', 'Місяць: усі', hist.month) + months.map(m => opt(m, m, hist.month)).join('');
-    $('histStatus').innerHTML = opt('', 'Статус: усі', hist.status) +
-      [['submitted', 'Подано'], ['checked', 'Перевірено'], ['reimbursed', 'Відшкодовано'], ['over', 'Перевищення']].map(([v, t]) => opt(v, t, hist.status)).join('');
+    // «Подано» не пропонуємо: перевірку бухгалтери не відмічають. Решту — лише якщо такі записи є.
+    const sts = [['checked', 'Перевірено'], ['reimbursed', 'Відшкодовано']].filter(([v]) => hist.ops.some(o => o.status === v));
+    if (hist.ops.some(o => o.over)) sts.push(['over', 'Перевищення']);
+    if (!sts.some(([v]) => v === hist.status)) hist.status = '';
+    $('histStatus').innerHTML = opt('', 'Статус: усі', hist.status) + sts.map(([v, t]) => opt(v, t, hist.status)).join('');
+    $('histStatus').classList.toggle('hidden', !sts.length);
     const cats = [...new Set(hist.ops.map(o => o.category).filter(Boolean))].sort();
     if (!cats.includes(hist.cat)) hist.cat = '';
     $('histCat').innerHTML = opt('', 'Категорія: усі', hist.cat) + cats.map(c => opt(c, c.replace(/^\d+\s*/, ''), hist.cat)).join('');
@@ -1934,7 +1991,7 @@
       const sub = [inc ? 'аванс' : o.category.replace(/^\d+\s*/, ''), o.vendor].filter(Boolean).map(esc).join(' · ');
       const link = safeUrl(o.receipt) ? `<a class="op-link" href="${esc(safeUrl(o.receipt))}" target="_blank" rel="noopener">чек ↗</a>`
         : o.needsReceipt ? '<span class="st need">звірити чек</span>' : (o.expense > 0 ? '<span class="st nr">без чека</span>' : '');
-      const st = `<span class="st ${o.status}">${ST[o.status]}</span>${o.over ? '<span class="st over">перевищення</span>' : ''}`;
+      const st = `${stTag(o)}${o.over ? '<span class="st over">перевищення</span>' : ''}`;
       const btns = [
         o.needsReceipt ? `<button type="button" class="chk on" data-act="photo" data-id="${esc(o.id)}">Додати фото чека</button>` : '',
         o.deletable && o.editable ? `<button type="button" class="chk" data-act="edit" data-id="${esc(o.id)}">Змінити</button>` : '',
@@ -2045,62 +2102,157 @@
     const view = $('viewStats');
     if (view.classList.contains('hidden')) return;
     view.classList.remove('anim'); void view.offsetWidth; view.classList.add('anim');
-    cancelAnimationFrame(countRaf);
-    const els = [...document.querySelectorAll('#kpis b[data-v]')];
-    if (reduceMotion() || !els.length) return;
-    const t0 = performance.now(), dur = 900;
-    const step = now => {
-      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      els.forEach(b => { const v = +b.dataset.v; b.textContent = uah(p < 1 ? Math.round(v * e) : v); });
-      if (p < 1) countRaf = requestAnimationFrame(step);
-    };
-    countRaf = requestAnimationFrame(step);
+    // Суми не «набігають» від нуля: у фінансах навіть на мить показувати неправильне число не можна.
   }
 
-  function renderMonthChart(months) {
+  // ---------- графіки «Аналітики» ----------
+  // SVG малюємо в справжніх пікселях контейнера (а не розтягуємо), тож підписи всюди 11 px.
+  // При зміні ширини — перемальовуємо з тими самими даними.
+  let chartData = null;
+  const chartRO = window.ResizeObserver ? new ResizeObserver(() => {
+    if (!chartData || $('viewStats').classList.contains('hidden')) return;
+    const w = $('burnChart').clientWidth;
+    if (w && w !== chartData.w) drawCharts();
+  }) : null;
+  function renderCharts(d) {
+    chartData = { months: d.months || [], plan: (d.categories || []).reduce((a, c) => a + c.plan, 0), w: 0 };
+    if (chartRO && !chartData.ro) { chartRO.observe($('burnChart')); chartData.ro = true; }
+    drawCharts();
+  }
+  function drawCharts() {
+    chartData.w = $('burnChart').clientWidth || 320;
+    renderBurnChart(chartData.months, chartData.plan, chartData.w);
+    renderMonthChart(chartData.months, chartData.plan, $('monthChart').clientWidth || chartData.w);
+  }
+  /** Скільки місяців навчального року (з жовтня) уже почалося, разом із поточним. */
+  const monthsStarted = () => Math.min(12, ((new Date().getMonth() + 3) % 12) + 1);
+  function chartTip(box, svgEl, html, x, y) {
+    let tip = box.querySelector('.tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip); }
+    tip.innerHTML = html; tip.classList.remove('hidden');
+    const cw = box.clientWidth;
+    tip.style.left = Math.max(70, Math.min(cw - 70, x)) + 'px';
+    tip.style.top = Math.max(0, y - 8) + 'px';
+  }
+  function bindChartHide(box, svgEl, onHide) {
+    const hide = () => { const t = box.querySelector('.tip'); if (t) t.classList.add('hidden'); onHide(); };
+    svgEl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+    // на дотик підказка зникає, якщо торкнутися поза графіком
+    const off = ev => { if (!box.isConnected) { document.removeEventListener('pointerdown', off); return; } if (!box.contains(ev.target)) hide(); };
+    document.addEventListener('pointerdown', off);
+  }
+
+  /** «Темп витрат»: накопичені витрати з 1 жовтня проти рівномірного плану до бюджету + прогноз за поточним темпом. */
+  function renderBurnChart(months, plan, W) {
+    const box = $('burnChart'), leg = $('burnLeg');
+    if (!months.length || !plan) { box.innerHTML = '<div class="empty">Немає бюджету — нема з чим порівнювати</div>'; leg.innerHTML = ''; return; }
+    const H = 210, top = 22, bottom = 24, left = 4, right = 4, ih = H - top - bottom, iw = W - left - right;
+    const share = yearShare(), started = monthsStarted();
+    // точки факту: 1 жовтня = 0, кінець кожного минулого місяця, поточний місяць — на сьогоднішній даті
+    const pts = [{ t: 0, v: 0 }]; let cum = 0;
+    for (let i = 0; i < started; i++) {
+      cum += months[i].expense;
+      pts.push({ t: i === started - 1 ? share : (i + 1) / 12, v: cum, i });
+    }
+    const spent = cum, proj = share > 0.08 ? spent / share : null; // на початку року прогноз ще нічого не значить
+    // Прогноз не розтягує шкалу: якщо він далеко за бюджетом, лінія просто виходить за верх графіка.
+    const max = Math.max(plan, spent) * 1.3;
+    const X = t => left + t * iw, Y = v => top + ih - v / max * ih;
+    const over = spent > plan, cls = over ? ' over' : '';
+    const f = n => n.toFixed(1);
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Темп витрат: витрачено ${uah(spent)} з ${uah(plan)}">`;
+    // бюджет — стеля
+    svg += `<line class="ceil" x1="${left}" x2="${W - right}" y1="${f(Y(plan))}" y2="${f(Y(plan))}"/>`;
+    svg += `<text x="${left}" y="${f(Y(plan) - 6)}">бюджет ${compact(plan)} ₴</text>`;
+    // рівномірний план
+    svg += `<path class="plan" d="M${f(X(0))},${f(Y(0))} L${f(X(1))},${f(Y(plan))}"/>`;
+    // факт
+    const line = pts.map((p, k) => `${k ? 'L' : 'M'}${f(X(p.t))},${f(Y(p.v))}`).join(' ');
+    const last = pts[pts.length - 1];
+    svg += `<path class="area" d="${line} L${f(X(last.t))},${f(Y(0))} Z"/>`;
+    svg += `<path class="line${cls}" d="${line}"/>`;
+    if (proj) {
+      const slope = (proj - last.v) / (1 - last.t), tEnd = proj > max ? last.t + (max - last.v) / slope : 1;
+      svg += `<path class="proj${proj > plan ? ' over' : ''}" d="M${f(X(last.t))},${f(Y(last.v))} L${f(X(tEnd))},${f(Y(Math.min(proj, max)))}"/>`;
+    }
+    svg += `<line class="xhair hidden" x1="0" x2="0" y1="${top}" y2="${top + ih}"/>`;
+    svg += `<circle class="dot${cls}" cx="${f(X(last.t))}" cy="${f(Y(last.v))}" r="4.5"/>`;
+    // вісь місяців: Жов … Вер, поточний — жирним
+    svg += `<line class="axis" x1="${left}" x2="${W - right}" y1="${top + ih + .5}" y2="${top + ih + .5}"/>`;
+    const step = iw < 380 ? 2 : 1; // на вузькому екрані — через місяць
+    months.forEach((m, i) => {
+      if (i % step && i !== started - 1) return;
+      const cur = i === started - 1;
+      svg += `<text class="${cur ? 'cur' : ''}" x="${f(X((i + 0.5) / 12))}" y="${H - 6}" text-anchor="middle">${esc(SHORT[m.name] || m.name)}</text>`;
+    });
+    pts.slice(1).forEach(p => { svg += `<rect class="hit" data-k="${p.i}" x="${f(X(p.i / 12))}" y="0" width="${f(iw / 12)}" height="${H}"/>`; });
+    svg += '</svg>';
+    box.innerHTML = svg;
+
+    const svgEl = box.querySelector('svg'), xh = svgEl.querySelector('.xhair');
+    svgEl.querySelectorAll('.hit').forEach(h => {
+      const p = pts.find(q => q.i === +h.dataset.k);
+      const show = () => {
+        const x = X(p.t), byPlan = plan * p.t, name = months[p.i].name;
+        xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.classList.remove('hidden');
+        const when = p.i === started - 1 ? 'на сьогодні' : `на кінець: ${name.toLowerCase()}`;
+        chartTip(box, svgEl, `${esc(when)}<br>витрачено <b>${uah(p.v)}</b><br>рівномірно — <b>${uah(byPlan)}</b>`, x, Y(p.v));
+      };
+      h.addEventListener('pointerenter', show); h.addEventListener('click', show);
+    });
+    bindChartHide(box, svgEl, () => xh.classList.add('hidden'));
+
+    const gap = spent - plan * share;
+    const paceTxt = Math.abs(gap) < plan * 0.03 ? '<b class="ok">як за рівномірним планом</b>'
+      : gap > 0 ? `<b class="warn">на ${uah(gap)} швидше</b> за рівномірний план` : `<b class="ok">на ${uah(-gap)} повільніше</b> за рівномірний план`;
+    leg.innerHTML = `<span>витрачено <b>${uah(spent)}</b> · ${paceTxt}</span>` +
+      (proj ? `<span>за цим темпом до вересня — <b class="${proj > plan ? 'bad' : ''}">${uah(proj)}</b>${proj > plan ? ' (більше за бюджет)' : ''}</span>` : '');
+  }
+
+  /** Витрати по місяцях: минулі — стовпчики з підписом, майбутні — лише місце; пунктир — бюджет ÷ 12. */
+  function renderMonthChart(months, plan, W) {
     const box = $('monthChart');
     if (!months.length) { box.innerHTML = '<div class="empty">Немає даних</div>'; return; }
-    const W = 340, H = 200, top = 52, bottom = 22, left = 4, right = 4; // зверху місце для підказки
-    const ih = H - top - bottom, band = (W - left - right) / months.length, bw = Math.min(18, band * 0.55);
-    const max = Math.max(...months.map(m => m.expense), 1);
-    const cur = MONTH_NAMES[new Date().getMonth()];
+    const H = 190, top = 26, bottom = 22, left = 4, right = 4;
+    const ih = H - top - bottom, band = (W - left - right) / months.length, bw = Math.min(22, band * 0.6);
+    const started = monthsStarted(), avg = plan / 12;
+    const max = Math.max(...months.map(m => m.expense), avg, 1) * 1.08;
     const y = v => top + ih - (v / max) * ih;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Витрати по місяцях">`;
-    svg += `<line class="grid" x1="${left}" x2="${W - right}" y1="${top}" y2="${top}"/>`;
-    svg += `<text x="${W - right}" y="${top - 6}" text-anchor="end">${compact(max)} ₴</text>`;
+    const showVal = band >= 34; // підпис над кожним стовпчиком, якщо вміщається
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Витрати по місяцях">`;
     months.forEach((m, i) => {
-      const cx = left + band * i + band / 2;
-      const h = m.expense ? Math.max(3, top + ih - y(m.expense)) : 2;
+      const cx = left + band * i + band / 2, future = i >= started;
+      const h = future ? 3 : m.expense ? Math.max(3, top + ih - y(m.expense)) : 2;
       const yy = top + ih - h, r = Math.min(4, bw / 2, h);
-      // стовпчик із заокругленим верхом, прямий низ на осі
-      svg += `<path class="bar${m.expense ? '' : ' zero'}" data-i="${i}" style="--i:${i}" d="M${cx - bw / 2},${top + ih} V${yy + r} Q${cx - bw / 2},${yy} ${cx - bw / 2 + r},${yy} H${cx + bw / 2 - r} Q${cx + bw / 2},${yy} ${cx + bw / 2},${yy + r} V${top + ih} Z"/>`;
-      if (m.name === cur && m.expense) svg += `<text class="val" x="${cx}" y="${yy - 5}" text-anchor="middle">${compact(m.expense)}</text>`;
-      svg += `<text class="${m.name === cur ? 'cur' : ''}" x="${cx}" y="${H - 6}" text-anchor="middle">${esc(SHORT[m.name] || m.name)}</text>`;
-      svg += `<rect class="hit" data-i="${i}" x="${cx - band / 2}" y="0" width="${band}" height="${H}"/>`;
+      svg += `<path class="bar${future ? ' future' : m.expense ? '' : ' zero'}" data-i="${i}" style="--i:${i}" d="M${cx - bw / 2},${top + ih} V${yy + r} Q${cx - bw / 2},${yy} ${cx - bw / 2 + r},${yy} H${cx + bw / 2 - r} Q${cx + bw / 2},${yy} ${cx + bw / 2},${yy + r} V${top + ih} Z"/>`;
+      if (!future && m.expense && (showVal || i === started - 1)) svg += `<text class="val" x="${cx}" y="${yy - 5}" text-anchor="middle">${compact(m.expense)}</text>`;
+      svg += `<text class="${i === started - 1 ? 'cur' : ''}" x="${cx}" y="${H - 6}" text-anchor="middle">${esc(SHORT[m.name] || m.name)}</text>`;
+      if (!future) svg += `<rect class="hit" data-i="${i}" x="${cx - band / 2}" y="0" width="${band}" height="${H}"/>`;
     });
+    if (avg) {
+      svg += `<line class="mplan" x1="${left}" x2="${W - right}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/>`;
+      svg += `<text x="${W - right}" y="${(y(avg) - 5).toFixed(1)}" text-anchor="end">${compact(avg)} ₴ / міс</text>`;
+    }
     svg += `<line class="axis" x1="${left}" x2="${W - right}" y1="${top + ih + .5}" y2="${top + ih + .5}"/></svg>`;
-    box.innerHTML = svg + '<div class="tip hidden"></div>';
+    box.innerHTML = svg;
 
     $('monthTable').innerHTML = '<caption>Витрати по місяцях</caption><tr><th>Місяць</th><th>Витрати</th><th>Аванси</th></tr>' +
       months.map(m => `<tr><td>${esc(m.name)}</td><td>${uah(m.expense)}</td><td>${uah(m.income)}</td></tr>`).join('');
 
-    const tip = box.querySelector('.tip'), svgEl = box.querySelector('svg');
-    const show = i => {
-      const m = months[i], bar = svgEl.querySelector(`.bar[data-i="${i}"]`);
-      svgEl.querySelectorAll('.bar').forEach(b => b.classList.toggle('active', b === bar));
-      const bb = bar.getBoundingClientRect(), cb = box.getBoundingClientRect();
-      tip.innerHTML = `${esc(m.name)}<br>витрати <b>${uah(m.expense)}</b>${m.income ? `<br>аванс <b>${uah(m.income)}</b>` : ''}`;
-      tip.classList.remove('hidden');
-      const x = Math.max(60, Math.min(cb.width - 60, bb.left - cb.left + bb.width / 2));
-      tip.style.left = x + 'px';
-      tip.style.top = Math.max(0, bb.top - cb.top - 8) + 'px';
-    };
-    const hide = () => { tip.classList.add('hidden'); svgEl.querySelectorAll('.bar').forEach(b => b.classList.remove('active')); };
+    const svgEl = box.querySelector('svg');
     svgEl.querySelectorAll('.hit').forEach(h => {
-      h.addEventListener('pointerenter', () => show(+h.dataset.i));
-      h.addEventListener('click', () => show(+h.dataset.i));
+      const i = +h.dataset.i, m = months[i];
+      const show = () => {
+        const bar = svgEl.querySelector(`.bar[data-i="${i}"]`);
+        svgEl.querySelectorAll('.bar').forEach(b => b.classList.toggle('active', b === bar));
+        const bb = bar.getBoundingClientRect(), cb = box.getBoundingClientRect();
+        chartTip(box, svgEl, `${esc(m.name)}<br>витрати <b>${uah(m.expense)}</b>${m.income ? `<br>аванс <b>${uah(m.income)}</b>` : ''}`,
+          bb.left - cb.left + bb.width / 2, bb.top - cb.top);
+      };
+      h.addEventListener('pointerenter', show);
+      h.addEventListener('click', show);
     });
-    svgEl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+    bindChartHide(box, svgEl, () => svgEl.querySelectorAll('.bar').forEach(b => b.classList.remove('active')));
   }
 
   // ---------- замовлення коштів (київський час) — контакт і години приходять із сервера після входу ----------
@@ -2246,10 +2398,12 @@
 
   /** Стовпчики: bars = [{label, v, err}] — підпис під кожним n-м, червона частина — збої. */
   function statChart(bars, labelEvery, aria) {
-    const W = 340, H = 150, top = 22, bottom = 20, left = 2, right = 2;
+    // справжня ширина контейнера: без розтягування SVG підписи лишаються 11 px
+    const W = Math.max(300, ($('admStats').clientWidth || 340) - 40), H = 170, top = 22, bottom = 20, left = 2, right = 2;
+    if (W > 600) labelEvery = Math.max(1, Math.floor(labelEvery / 2));
     const ih = H - top - bottom, band = (W - left - right) / bars.length, bw = Math.max(2, Math.min(14, band * 0.62));
     const max = Math.max(...bars.map(b => b.v), 1);
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">`;
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">`;
     svg += `<line class="grid" x1="${left}" x2="${W - right}" y1="${top}" y2="${top}"/>`;
     svg += `<text x="${W - right}" y="${top - 6}" text-anchor="end">${max}</text>`;
     bars.forEach((b, i) => {
@@ -2323,7 +2477,7 @@
     if (stats) loadAdmStats();
   };
 
-  const ADM_FILTERS = [['all', 'Усі'], ['noReceipt', 'Без чека'], ['unchecked', 'Неперевірені'], ['unreimbursed', 'Не відшкодовані'], ['over', 'Перевищено'], ['noReport', 'Без звіту']];
+  const ADM_FILTERS = [['all', 'Усі'], ['noReceipt', 'Без чека'], ['over', 'Перевищено'], ['noReport', 'Без звіту']];
 
   function openAdmin() {
     if (adm.started) return;
@@ -2344,12 +2498,11 @@
     $('admKpis').onkeydown = kpiClick;
     $('admListCsv').onclick = () => downloadCsv(`Зведення служінь ${today()}.csv`,
       ['Служіння', 'Відповідальний', 'Бюджет, грн', 'Витрачено, грн', 'Залишок, грн', 'На руках / до відшкодування, грн', 'Операцій',
-        'Без чека', 'Неперевірені', 'Не відшкодовані', 'Перевищено категорій', 'Стан'],
+        'Без чека', 'Перевищено категорій', 'Стан'],
       adm.list.map(m => {
         const s = adm.sum[m.id] || {}, ok = s.status === 'ok';
         return [m.name, m.responsible, ok ? amtCsv(s.plan) : '', ok ? amtCsv(s.spent) : '', ok ? amtCsv(s.plan - s.spent) : '',
-          ok && s.balance ? amtCsv(s.balance.amount) : '', ok ? s.count : '', ok ? s.noReceipt : '', ok ? s.unchecked : '',
-          ok ? s.unreimbursed : '', ok ? s.over : '',
+          ok && s.balance ? amtCsv(s.balance.amount) : '', ok ? s.count : '', ok ? s.noReceipt : '', ok ? s.over : '',
           ok ? 'звіт є' : s.status === 'no-report' ? 'звіт не створено' : s.status === 'no-access' ? 'немає доступу' : s.status ? 'помилка' : 'не завантажено'];
       }));
     $('admSearch').oninput = () => { adm.q = $('admSearch').value.trim().toLowerCase(); renderAdmList(); };
@@ -2427,8 +2580,6 @@
     if (adm.q && !(m.name + ' ' + m.responsible).toLowerCase().includes(adm.q)) return false;
     switch (adm.filter) {
       case 'noReceipt': return s && s.noReceipt > 0;
-      case 'unchecked': return s && s.unchecked > 0;
-      case 'unreimbursed': return s && s.unreimbursed > 0;
       case 'over': return s && s.over > 0;
       case 'noReport': return s && s.status !== 'ok';
       default: return true;
@@ -2444,7 +2595,7 @@
       ['Бюджет служінь', uah(tot('plan')), `${ok.length} зі звітом · ${loaded.length}/${adm.list.length} завантажено`],
       ['Витрачено', uah(tot('spent')), tot('plan') ? `${Math.round(tot('spent') / tot('plan') * 100)}% бюджету` : '—'],
       ['Без чека', String(tot('noReceipt')), 'витрат без фото чека', tot('noReceipt') ? 'owed' : '', 'noReceipt'],
-      ['Неперевірені', String(tot('unchecked')), 'операцій чекають звірки', '', 'unchecked'],
+      ['Перевищено', String(ok.filter(s => s.over > 0).length), 'служінь вийшли за бюджет категорії', ok.some(s => s.over > 0) ? 'owed' : '', 'over'],
     ].map(([k, v, sub, cls, f]) => f
       ? `<div class="kpi kpi-link ${cls || ''}${adm.filter === f ? ' on' : ''}" data-f="${f}" role="button" tabindex="0" aria-pressed="${adm.filter === f}" title="Показати служіння: ${k.toLowerCase()}"><div class="k">${k} <span class="go">→</span></div><b>${v}</b><div class="sub">${sub}</div></div>`
       : `<div class="kpi ${cls || ''}"><div class="k">${k}</div><b>${v}</b><div class="sub">${sub}</div></div>`).join('');
@@ -2465,9 +2616,8 @@
         body = `<div class="track"><div class="fill" style="width:${p.toFixed(1)}%;${s.over ? 'background:var(--err)' : ''}"></div></div>
           <div class="badges">
             ${s.noReceipt ? `<button type="button" class="badge warn badge-link" data-of="noReceipt">без чека: ${s.noReceipt}</button>` : ''}
-            ${s.unchecked ? `<button type="button" class="badge badge-link" data-of="unchecked">неперевірено: ${s.unchecked}</button>` : (s.count ? '<span class="badge ok">усе перевірено</span>' : '')}
+            ${s.count && !s.noReceipt && !s.over ? '<span class="badge ok">усе з чеками</span>' : ''}
             ${s.over ? `<span class="badge warn">▲ перевищено категорій: ${s.over}</span>` : ''}
-            ${s.unreimbursed ? `<button type="button" class="badge badge-link" data-of="unreimbursed">не відшкодовано: ${s.unreimbursed}</button>` : ''}
             ${s.count ? `<span class="badge">операцій: ${s.count}</span>` : '<span class="badge">операцій ще немає</span>'}
           </div>`;
       }
@@ -2483,7 +2633,7 @@
 
   // Таблиця служінь: усе в одному погляді, сортування за будь-якою колонкою.
   const ADM_COLS = [['name', 'Служіння'], ['plan', 'Бюджет'], ['spent', 'Витрачено'], ['pct', '%'], ['left', 'Залишок'],
-    ['noReceipt', 'Без чека'], ['unchecked', 'Неперевірені'], ['unreimbursed', 'Не відшкод.'], ['count', 'Операцій']];
+    ['noReceipt', 'Без чека'], ['over', 'Перевищ.'], ['count', 'Операцій']];
   function admVal(m, k) {
     const s = adm.sum[m.id], ok = s && s.status === 'ok';
     if (k === 'name') return m.name;
@@ -2511,7 +2661,7 @@
         <td>${ok ? uah(s.plan) : '—'}</td><td>${ok ? uah(s.spent) : '—'}</td>
         <td>${pct === null ? '—' : `<span class="pct">${Math.round(pct * 100)}%</span><span class="mini${pct > 1 ? ' over' : ''}"><i style="width:${Math.min(100, pct * 100).toFixed(0)}%"></i></span>`}</td>
         <td${ok && v('left') < 0 ? ' class="bad"' : ''}>${ok ? uah(v('left')) : '—'}</td>
-        <td>${n('noReceipt', true)}</td><td>${n('unchecked')}</td><td>${n('unreimbursed')}</td><td>${n('count')}</td></tr>`;
+        <td>${n('noReceipt', true)}</td><td>${n('over', true)}</td><td>${n('count')}</td></tr>`;
     }).join('');
     $('admMinistries').innerHTML = rows.length
       ? `<div class="adm-tablewrap"><table class="adm-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
@@ -2583,10 +2733,10 @@
       ['Витрачено', uah(spent), plan ? `${Math.round(spent / plan * 100)}% бюджету` : '—'],
       bal !== null && bal < 0 ? ['До відшкодування', uah(-bal), d.balance.month, 'owed'] : ['На руках', bal === null ? '—' : uah(bal), d.balance ? d.balance.month : ''],
     ].map(([k, v, sub, cls]) => `<div class="kpi ${cls || ''}"><div class="k">${k}</div><b>${v}</b><div class="sub">${esc(sub)}</div></div>`).join('')
-      // «Без чека» і «неперевірено» — фільтри операцій нижче
+      // «Без чека» — фільтр операцій нижче
       + `<div class="kpi kpi-link ${d.noReceipt ? 'owed' : ''}" data-of="noReceipt" role="button" tabindex="0" title="Показати витрати без чека">
           <div class="k">Без чека <span class="go">→</span></div><b>${d.noReceipt}</b>
-          <div class="sub"><button type="button" class="badge badge-link" data-of="unchecked">неперевірено: ${d.unchecked} →</button></div></div>`;
+          <div class="sub">витрат без фото чека</div></div>`;
     const cats = d.categories.map(c => {
       const p = c.plan ? c.spent / c.plan * 100 : 0, over = c.spent > c.plan;
       return `<div class="cat${over ? ' over' : ''}"><div class="cat-top"><span class="cat-name">${esc(c.name.trim())}</span>
@@ -2594,8 +2744,7 @@
         <div class="track"><div class="fill" style="width:${Math.min(100, p).toFixed(1)}%"></div></div>
         ${over ? `<div class="over-tag">▲ перевищено на ${uah(c.spent - c.plan)}</div>` : ''}</div>`;
     }).join('') || '<div class="empty">Немає категорій</div>';
-    const F = [['all', 'Усі'], ['noReceipt', 'Без чека'], ['unchecked', 'Неперевірені'], ['unreimbursed', 'Не відшкодовані'],
-      ['over', 'Перевищення'], ['checked', 'Перевірені']];
+    const F = [['all', 'Усі'], ['noReceipt', 'Без чека'], ['over', 'Перевищення']];
     $('admDetail').innerHTML = `<div class="adm-head"><button type="button" class="back" id="admBack">← Усі служіння</button></div>
       <h2 style="font-size:22px;margin:0 0 2px;letter-spacing:-0.02em">${esc(d.name)}</h2>
       <div class="rp" style="color:var(--muted);font-size:13px;margin-bottom:10px">${esc(d.responsible || '')}${d.emails ? ' · ' + esc(d.emails) : ''}</div>
@@ -2643,9 +2792,6 @@
       const nr = o.expense > 0 && !o.receipt;
       switch (adm.opsFilter) {
         case 'noReceipt': return nr;
-        case 'unchecked': return !o.checked;
-        case 'checked': return !!o.checked;
-        case 'unreimbursed': return o.expense > 0 && !o.reimbursed;
         case 'over': return o.over;
         default: return true;
       }
@@ -2661,9 +2807,7 @@
         <div class="op-main"><div class="op-title">${esc(title)}</div><div class="op-sub">${sub}</div>
           ${o.over ? '<div><span class="st over">перевищення бюджету</span></div>' : ''}
           <div class="op-actions">
-            <button type="button" class="chk${o.checked ? ' on' : ''}" data-k="checked" data-i="${idx}"${dis} title="${esc(o.checked)}">${o.checked ? '✓ Перевірено' : 'Позначити перевіреним'}</button>
             <button type="button" class="chk del" data-del="${idx}"${dis}>Видалити</button>
-            ${inc ? '' : `<button type="button" class="chk${o.reimbursed ? ' on' : ''}" data-k="reimbursed" data-i="${idx}"${dis} title="${esc(o.reimbursed)}">${o.reimbursed ? '₴ Відшкодовано' : 'Позначити відшкодованим'}</button>`}
           </div></div>
         <div class="op-right"><div class="op-amt${inc ? ' inc' : ''}">${inc ? '+' : '−'}${uah(inc ? o.income : o.expense)}</div>${link}</div></div>`;
     }).join('') : '<div class="empty">Немає операцій</div>';
@@ -2675,18 +2819,6 @@
       call('adminDeleteOperation', d.id, o.id).then(() => {
         openAdmDetail(d.id, adm.opsFilter);
       }).catch(e => { b.disabled = false; b.textContent = 'Видалити'; alert(errText(e)); });
-    });
-    $('admOps').querySelectorAll('.chk[data-k]').forEach(b => b.onclick = () => {
-      const o = d.ops[+b.dataset.i], k = b.dataset.k, want = !o[k];
-      b.disabled = true; b.textContent = 'Зберігаю…';
-      call('adminSetStatus', d.id, o.id, k, want).then(r => {
-        o.checked = r.checked; o.reimbursed = r.reimbursed;
-        o.status = o.reimbursed ? 'reimbursed' : o.checked ? 'checked' : 'submitted';
-        d.unchecked = d.ops.filter(x => !x.checked).length;
-        d.unreimbursed = d.ops.filter(x => x.expense > 0 && !x.reimbursed).length;
-        if (adm.sum[d.id]) Object.assign(adm.sum[d.id], { unchecked: d.unchecked, unreimbursed: d.unreimbursed });
-        renderAdmOps();
-      }).catch(e => { b.disabled = false; b.textContent = 'Помилка — ще раз'; b.title = errText(e); });
     });
   }
 
@@ -2713,6 +2845,9 @@
       if (t.matches('.date')) clearFieldErr(el.querySelector('.dateText'));
       if (t.matches('.splitAmt')) clearFieldErr(el.querySelector('.splitSum'));
       if (t.matches('.noReceipt')) { clearFieldErr(el.querySelector('.add-photo')); clearFieldErr(el.querySelector('.reason')); }
+      // Людина сама змінила дату чи суму — QR більше їх не чіпає, підказку прибираємо.
+      if (ev.isTrusted && t.matches('.dateText, .date')) card.dateTouched = true;
+      if (ev.isTrusted && t.matches('.amount, .currency')) el.querySelector('.qrHint').textContent = '';
       if (t.matches('.amount, .dateText, .date, .currency')) updateRate(card);
       if (t.matches('.amount, .splitAmt')) updateSplitSum(card);
       checkOver(); saveDraftSoon();
@@ -2896,6 +3031,7 @@
   function updateSubmit() {
     const b = $('submitAll');
     b.disabled = busy || !categories.length || !cards.length;
+    document.body.classList.toggle('nothing-to-send', !busy && cards.every(c => isEmpty(c) && !c.advance));
     if (!busy) b.textContent = cards.length > 1 ? `Надіслати все (${cards.length})` : 'Надіслати';
   }
 
@@ -3028,6 +3164,7 @@
     const lbl = card.el.querySelector('.addText');
     if (lbl) lbl.textContent = 'Обробка фото…';
     const added = [];
+    if (!card.advance) scanCardQr(card, files); // паралельно: сума й дата з QR-коду чека
     for (const f of files) {
       try {
         const x = isImage(f) ? await compressImage(f) : await readRaw(f);
@@ -3037,6 +3174,104 @@
     preUpload(card, added);
     renderPhotos(card);
     saveDraftSoon();
+  }
+
+  // ---------- сума й дата з QR-коду фіскального чека ----------
+  // На чеках РРО/ПРРО є QR-код податкової: …cabinet.tax.gov.ua/cashregs/check?…&date=20261115&time=…&sm=1373.98
+  // Зчитуємо його прямо на телефоні (фото нікуди не йде) і підставляємо суму, якщо поле ще порожнє,
+  // та дату, якщо людина її не змінювала. Не знайшли код — нічого не відбувається.
+  function parseReceiptQr(text) {
+    let u;
+    try { u = new URL(String(text).trim()); } catch (e) { return null; }
+    const p = u.searchParams;
+    const sm = parseFloat(String(p.get('sm') || '').replace(',', '.'));
+    if (!(sm > 0) || !/tax\.gov\.ua$/i.test(u.hostname)) return null;
+    const d = String(p.get('date') || '').replace(/\D/g, '');
+    const valid = iso => parseUa(toUa(iso)) === iso ? iso : ''; // відкидає неіснуючі дати
+    const iso = d.length !== 8 ? ''
+      : valid(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`)   // ррррммдд (як у податковій)
+        || valid(`${d.slice(4, 8)}-${d.slice(2, 4)}-${d.slice(0, 2)}`); // ддммрррр
+    return { amount: Math.round(sm * 100) / 100, date: iso };
+  }
+
+  let qrWorker = null, qrSeq = 0;
+  const qrWaits = new Map();
+  /** Пікселі → текст QR у фоновому потоці (jsQR), щоб сторінка не підвисала. */
+  function qrDecode(imageData) {
+    if (!qrWorker) {
+      qrWorker = new Worker('qr-worker.js');
+      qrWorker.onmessage = e => { const w = qrWaits.get(e.data.id); if (w) { qrWaits.delete(e.data.id); w(e.data.text); } };
+      qrWorker.onerror = () => { qrWaits.forEach(w => w(null)); qrWaits.clear(); qrWorker = null; };
+    }
+    return new Promise(res => {
+      const id = ++qrSeq;
+      qrWaits.set(id, res);
+      qrWorker.postMessage({ id, data: imageData.data.buffer, width: imageData.width, height: imageData.height }, [imageData.data.buffer]);
+    });
+  }
+  const loadImg = f => new Promise(res => {
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+  /** Частина фото (у частках від розміру) з найбільшою стороною maxSide → ImageData. */
+  function pixels(img, maxSide, top = 0, height = 1) {
+    const sw = img.naturalWidth, sh = Math.round(img.naturalHeight * height), sy = Math.round(img.naturalHeight * top);
+    const k = Math.min(1, maxSide / Math.max(sw, sh));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, sy, sw, sh, 0, 0, cv.width, cv.height);
+    return cx.getImageData(0, 0, cv.width, cv.height);
+  }
+  async function findReceiptQr(f) {
+    if (!isImage(f)) return null;
+    const img = await loadImg(f);
+    if (!img || !img.naturalWidth) return null; // напр. HEIC не в Safari
+    // Вбудований розпізнавач (Chrome/Android) — швидко й надійно, якщо є.
+    if ('BarcodeDetector' in window) {
+      try {
+        const codes = await new BarcodeDetector({ formats: ['qr_code'] }).detect(img);
+        for (const c of codes) { const r = parseReceiptQr(c.rawValue); if (r) return r; }
+      } catch (e) { /* немає підтримки qr_code — пробуємо jsQR */ }
+    }
+    // jsQR: усе фото, потім крупніше, потім нижня частина (там зазвичай QR на чеку).
+    for (const [side, top, h] of [[1200, 0, 1], [2000, 0, 1], [1600, 0.45, 0.55], [1600, 0, 0.55]]) {
+      const r = parseReceiptQr(await qrDecode(pixels(img, side, top, h)));
+      if (r) return r;
+    }
+    return null;
+  }
+  async function scanCardQr(card, files) {
+    for (const f of files) {
+      let r = null;
+      try { r = await findReceiptQr(f); } catch (e) { console.warn('QR не зчитано:', e); }
+      if (!r) continue;
+      if (!cards.includes(card) || card.advance) return;
+      const q = s => card.el.querySelector(s), done = [];
+      const amt = q('.amount'), cur = q('.currency');
+      if (!amt.value.trim()) {
+        if (cur.value !== 'UAH' && [...cur.options].some(o => o.value === 'UAH')) cur.value = 'UAH';
+        if (cur.value === 'UAH') {
+          amt.value = r.amount.toFixed(2);
+          done.push('суму'); flash(amt);
+        }
+      }
+      if (r.date && !card.dateTouched && (!limits.min || (r.date >= limits.min && r.date <= limits.max))) {
+        const text = q('.dateText');
+        if (parseUa(text.value) !== r.date) { text.value = toUa(r.date); q('.date').value = r.date; done.push('дату'); flash(text); }
+      }
+      if (done.length) {
+        q('.qrHint').textContent = `${done.join(' й ').replace(/^./, c => c.toUpperCase())} взято з QR-коду чека — перевірте.`;
+        clearFieldErr(amt); clearFieldErr(q('.dateText'));
+        updateRate(card); updateSplitSum(card); showLeft(card); checkOver(); saveDraftSoon();
+      }
+      return;
+    }
+  }
+  function flash(input) {
+    input.classList.remove('qrfill'); void input.offsetWidth; input.classList.add('qrfill');
   }
 
   // ---------- завантаження фото наперед ----------
