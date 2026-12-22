@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-KLXwV5RR2iTRHx+4+CYrQM2Rf30lT+IcKm284At2pTU=' 'sha256-sMFPWPsbvg7wh0/cQcFwfaNGe3alvTnNYDmOZ+5r3tM='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-KLXwV5RR2iTRHx+4+CYrQM2Rf30lT+IcKm284At2pTU=' 'sha256-8S0DEio3ofMtaBg8wxhmGmmep4vuZxMEaz+Px2BEhZ4='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Звіт по витратах · УБЦ</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
@@ -183,7 +183,6 @@
     button.secondary:hover { border-color: var(--border-strong); }
     button.secondary svg { width: 17px; height: 17px; color: var(--muted); flex: none; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .actions .wide { grid-column: 1 / -1; }
 
     /* Нижня панель: «Надіслати» над вкладками */
     .dock {
@@ -252,9 +251,13 @@
     .cat-top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
     .cat-name { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cat-name small { color: var(--muted); font-weight: 400; margin-right: 5px; font-variant-numeric: tabular-nums; }
+    #catList .cat-name { white-space: normal; font-size: 14px; }
+    #catList .cat-top { align-items: baseline; margin-top: 3px; flex-wrap: wrap; gap: 0 10px; }
+    .cat-left { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .cat.over .cat-left { color: var(--err); }
     .cat-val { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
     .track { height: 6px; margin-top: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-    .fill { height: 100%; border-radius: 999px; background: var(--accent); min-width: 2px; transition: width .5s ease; }
+    .fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .5s ease; }
     .cat.over .fill { background: var(--err); }
     .over-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--err); }
     .chart { position: relative; }
@@ -267,28 +270,9 @@
     .chart text { font-size: 10px; fill: var(--faint); font-family: inherit; font-variant-numeric: tabular-nums; }
     .chart text.cur { fill: var(--text); font-weight: 600; }
     .chart text.val { fill: var(--text); font-weight: 600; }
-    /* графік «Темп витрат»: факт — суцільна лінія, рівномірний план — пунктир, прогноз — крапки */
-    .chart .line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    .chart .line.over { stroke: var(--err); }
-    .chart .area { fill: var(--text); opacity: .07; }
-    .chart .plan { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
-    .chart .proj { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; }
-    .chart .proj.over { stroke: var(--err); }
-    .chart .ceil { stroke: var(--border-strong); stroke-width: 1; }
-    .chart .dot { fill: var(--text); stroke: var(--surface); stroke-width: 2; }
-    .chart .dot.over { fill: var(--err); }
-    .chart .xhair { stroke: var(--border-strong); stroke-width: 1; }
     .chart .hit { fill: transparent; cursor: pointer; }
     .chart .bar.future { fill: var(--surface-2) !important; }
     .kpi.cash { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); }
-    .chart .mplan { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
-    .burn-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
-    .burn-leg b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-    .burn-leg b.warn { color: var(--warn); } .burn-leg b.bad { color: var(--err); } .burn-leg b.ok { color: var(--ok); }
-    .track { position: relative; }
-    .track .now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--text); opacity: .55; }
-    .cat .track { overflow: visible; }
-    .chart .hit { fill: transparent; cursor: pointer; }
     .tip { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
       padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.35;
       color: var(--primary-text); background: var(--primary); }
@@ -436,8 +420,6 @@
       .dock { position: static; transform: none; width: auto; padding: 0; background: none; }
       .dock button { max-width: none; padding: 15px; }
       .card { padding: 22px; }
-      .actions { grid-template-columns: 1fr 1fr; }
-      .actions .wide { grid-column: 1 / -1; }
       .photos { grid-template-columns: repeat(4, 1fr); }
       /* у бічній колонці кнопка «Написати» — під текстом, на всю ширину */
       .sub-side .order { flex-direction: column; align-items: stretch; gap: 12px; }
@@ -466,8 +448,6 @@
     @media (min-width: 1200px) {
       :root { --side: 232px; --sidecol: 340px; --pad: 40px; }
       main { padding-top: 40px; }
-      .actions { grid-template-columns: 1fr 1fr 1.4fr; }
-      .actions .wide { grid-column: auto; }
       .photos { grid-template-columns: repeat(5, 1fr); }
     }
 
@@ -557,6 +537,17 @@
     .tabbar a.support, .tabbar a.support:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600; }
     .tabbar a.support:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
     .op-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    #ops .op-actions { padding-top: 6px; }
+    #ops .op-actions .chk { white-space: nowrap; }
+    .op.can { cursor: pointer; flex-wrap: wrap; row-gap: 0; }
+    .op-more-box { flex: 0 0 100%; padding-left: 51px; }
+    .op.open .op-title, .op.open .op-sub { white-space: normal; }
+    .op-more { flex: none; width: 32px; height: 40px; margin: 0 -8px 0 -8px; padding: 0; display: flex; align-items: center; justify-content: center;
+      background: transparent; color: var(--faint); border: 0; box-shadow: none; }
+    .op-more svg { width: 18px; height: 18px; transition: transform .2s; }
+    .op.open .op-more svg { transform: rotate(180deg); }
+    .op.editing .op-more, .op.editing .op-more-box { display: none; }
+    @media (prefers-reduced-motion: reduce) { .op-more svg { transition: none; } }
     .op.editing { flex-wrap: wrap; }
     .op-edit { flex-basis: 100%; padding: 6px 0 4px; }
     .head-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -565,7 +556,7 @@
 
     @media print {
       body { background: #fff !important; color: #000; }
-      .tabbar, .dock, .sub-side, #ministryBlock, .logout, .theme-btn, .refresh, .head-btns, .hist-tools, .op-actions, .chk,
+      .tabbar, .dock, .sub-side, #ministryBlock, .logout, .theme-btn, .refresh, .head-btns, .hist-tools, .op-actions, .op-more, .chk,
       .invite-bar, .adm-tools, .adm-head, .links, #histMore, .people, .chart { display: none !important; }
       .card, .kpi { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; }
       .op { break-inside: avoid; }
@@ -645,15 +636,9 @@
     .b-sum span { color: var(--faint); font-weight: 600; }
     .b-sum.neg { color: var(--err); }
     .b-sub { font-size: 14px; color: var(--muted); }
-    .b-sub b { font-weight: 600; }
-    .b-sub b.ok { color: var(--ok); }
-    .b-sub b.warn { color: var(--warn); }
-    .pace { margin: 32px 0 4px; }
+    .pace { margin: 14px 0 4px; }
     .pace-track { position: relative; height: 10px; border-radius: 99px; background: var(--surface); }
-    .pace-track > i { display: block; height: 100%; border-radius: 99px; background: var(--text); min-width: 4px; }
-    .pace-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--warn); }
-    .pace-mark span { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
-      font-size: 11px; font-weight: 600; color: var(--warn); white-space: nowrap; }
+    .pace-track > i { display: block; height: 100%; border-radius: 99px; background: var(--text); }
     .pace-leg { display: flex; justify-content: space-between; gap: 10px; margin-top: 9px; font-size: 12.5px; color: var(--muted);
       font-variant-numeric: tabular-nums; }
 
@@ -747,6 +732,7 @@
 
     /* аналітика */
     .kpi b { font-size: 24px; letter-spacing: -0.035em; }
+    @media (max-width: 460px) { .kpi b { font-size: 5.1vw; } } /* «120 196,45 ₴» має вміститися повністю */
     .sec-head h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; }
     .fill { background: var(--text); }
     .track { background: var(--surface-2); }
@@ -800,10 +786,10 @@
       .sub-main, .sub-side { display: contents; }
       .sub-main > *, .sub-side > * { order: 5; }
       #hero { order: 1; }
-      #attnBox { order: 2; margin-bottom: 14px; }
-      /* форма одразу після огляду — заради неї сторінку й відкривають; гроші на руках — нижче */
+      #balance { order: 2; margin: 16px 0 0; }
+      #attnBox { order: 3; margin-bottom: 14px; }
+      /* форма одразу після огляду — заради неї сторінку й відкривають */
       #order { order: 6; margin-top: 14px; }
-      #balance { order: 6; }
       #recentBox { order: 7; }
       /* «Надіслати» виїжджає знизу, коли в картці вже щось є */
       .dock { transition: transform .34s cubic-bezier(.2, .8, .2, 1), opacity .2s, visibility 0s; }
@@ -1049,13 +1035,9 @@
   <div class="actions">
     <button type="button" class="secondary" id="addCard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Витрата
+      Додати ще
     </button>
-    <button type="button" class="secondary" id="addAdvance">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg>
-      Аванс
-    </button>
-    <button type="button" class="secondary wide" id="bulkBtn">
+    <button type="button" class="secondary" id="bulkBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="13" height="15" rx="3"/><path d="M4 7v11a3 3 0 0 0 3 3h9"/></svg>
       Кілька чеків одразу
     </button>
@@ -1074,18 +1056,12 @@
     <div class="kpis" id="kpis"><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div></div>
 
     <section class="card">
-      <div class="sec-head"><h2>Темп витрат</h2><span class="hint">з 1 жовтня, наростаючим підсумком</span></div>
-      <div class="chart burn" id="burnChart"></div>
-      <div class="burn-leg" id="burnLeg"></div>
-    </section>
-
-    <section class="card">
-      <div class="sec-head"><h2>По категоріях</h2><span class="hint">витрачено / бюджет · риска — сьогодні</span></div>
+      <div class="sec-head"><h2>По категоріях</h2><span class="hint">скільки лишилося</span></div>
       <div id="catList"><span class="sk"></span><span class="sk" style="width:80%"></span><span class="sk" style="width:60%"></span></div>
     </section>
 
     <section class="card">
-      <div class="sec-head"><h2>По місяцях</h2><span class="hint">витрати, ₴ · пунктир — бюджет на місяць</span></div>
+      <div class="sec-head"><h2>По місяцях</h2><span class="hint">витрати, ₴</span></div>
       <div class="chart" id="monthChart"></div>
       <table class="sr-only" id="monthTable"></table>
     </section>
@@ -1141,7 +1117,7 @@
     <div id="admDetail" class="hidden"></div>
   </div>
 </main>
-<div class="ver" id="ver">версія 23.12.2026 · 00:38</div>
+<div class="ver" id="ver">версія 23.12.2026 · 00:46</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -1512,7 +1488,11 @@
 
 <script>
   const $ = id => document.getElementById(id);
-  const uah = n => (Number(n) || 0).toLocaleString('uk-UA', { maximumFractionDigits: 2 }) + ' ₴';
+  /** Сума для показу: цілі — без копійок, решта — завжди з двома знаками («10 495,90 ₴»). */
+  const uah = n => {
+    const v = Math.round((Number(n) || 0) * 100) / 100, d = Number.isInteger(v) ? 0 : 2;
+    return v.toLocaleString('uk-UA', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' ₴';
+  };
   const newOpId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
   let categories = [];
   let ministryList = []; // служіння цього лідера (з getInitData)
@@ -1768,7 +1748,7 @@
     const advances = (d.months || []).reduce((a, m) => a + m.income, 0);
 
     $('kpis').innerHTML = [
-      ['Бюджет на рік', plan, `${cats.length} категорій`],
+      ['Бюджет на рік', plan, `${cats.length} ${plural(cats.length, 'категорія', 'категорії', 'категорій')}`],
       ['Витрачено', spent, `${pct}% бюджету`],
       ['Залишок', plan - spent, plan - spent < 0 ? 'бюджет перевищено' : 'до кінця року'],
       d.balance && d.balance.amount < 0
@@ -1777,18 +1757,17 @@
     ].map(([k, v, sub, cls]) => `<div class="kpi ${cls || ''}"><div class="k">${k}</div>` +
       `<b${v === null ? '' : ` data-v="${v}"`}>${v === null ? '—' : uah(v)}</b><div class="sub">${sub}</div></div>`).join('');
 
-    const nowPct = (yearShare() * 100).toFixed(1);
     $('catList').innerHTML = cats.length ? cats.map((c, ci) => {
       const code = (c.name.match(/^\d+/) || [''])[0];
       const name = c.name.replace(/^\d+\s*/, '').trim();
       const p = c.plan ? c.spent / c.plan * 100 : 0;
       const over = c.spent > c.plan;
       return `<div class="cat${over ? ' over' : ''}">
-        <div class="cat-top"><span class="cat-name"><small>${esc(code)}</small>${esc(name)}</span>
-          <span class="cat-val">${uah(c.spent)} / ${uah(c.plan)}</span></div>
+        <div class="cat-name"><small>${esc(code)}</small>${esc(name)}</div>
+        <div class="cat-top"><b class="cat-left">${over ? 'перевищено на' : 'лишилося'} ${uah(Math.abs(c.plan - c.spent))}</b>
+          <span class="cat-val">${uah(c.spent)} з ${uah(c.plan)}</span></div>
         <div class="track" role="meter" aria-valuemin="0" aria-valuemax="${c.plan}" aria-valuenow="${c.spent}" aria-label="${esc(name)}">
-          <div class="fill" style="width:${Math.min(100, p).toFixed(1)}%;--i:${ci}"></div><i class="now" style="left:${nowPct}%" aria-hidden="true"></i></div>
-        ${over ? `<div class="over-tag">▲ перевищено на ${uah(c.spent - c.plan)}</div>` : ''}
+          <div class="fill" style="width:${Math.min(100, p).toFixed(1)}%;--i:${ci}"></div></div>
       </div>`;
     }).join('') : '<div class="empty">Немає категорій у бюджеті</div>';
 
@@ -1802,7 +1781,7 @@
   }
 
 
-  // ---------- огляд: залишок, темп року, «Потребує уваги» ----------
+  // ---------- огляд: залишок, «Потребує уваги» ----------
   const C_N = 6;
   /** Стабільний колір категорії за її кодом: 1…6. */
   const catColor = name => { const s = String(name || ''); let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % C_N + 1; };
@@ -1821,32 +1800,22 @@
     const [Y, M, D] = iso.split('-').map(Number);
     return `${D} ${UA_MONTHS[M - 1]}${Y !== new Date().getFullYear() ? ' ' + Y : ''}`;
   }
-  /** Яка частка навчального року (з 1 жовтня) уже минула. */
-  function yearShare() {
-    const now = new Date(), y = now.getMonth() >= 9 ? now.getFullYear() : now.getFullYear() - 1;
-    const a = new Date(y, 9, 1), b = new Date(y + 1, 9, 1);
-    return Math.min(1, Math.max(0, (now - a) / (b - a)));
-  }
   let paceWas = {}; // попередня довжина смужки — щоб після подання вона подовжилась, а не стрибнула
   function renderOverview(d) {
     const cats = d.categories || [];
     const plan = cats.reduce((a, c) => a + c.plan, 0), spent = cats.reduce((a, c) => a + c.spent, 0);
     if (!plan) { $('hero').classList.add('hidden'); }
     else {
-      const left = plan - spent, share = yearShare(), used = spent / plan;
+      const left = plan - spent, used = spent / plan;
       const whole = Math.trunc(Math.abs(left)).toLocaleString('uk-UA');
       const kop = Math.round(Math.abs(left) % 1 * 100).toString().padStart(2, '0');
       $('heroLabel').textContent = (left < 0 ? 'Бюджет перевищено на' : 'Залишок бюджету на рік') +
         (ministryList.length > 1 ? ` · ${currentMinistryName()}` : '');
       $('heroSum').innerHTML = `${whole}<span>,${kop} ₴</span>`;
       $('heroSum').classList.toggle('neg', left < 0);
-      const ahead = used - share;
-      // На скільки гривень витрачено більше, ніж «рівномірно» до сьогодні (рік із 1 жовтня).
-      const pace = ahead > 0.05 ? `<b class="warn">на ${uah(Math.round(ahead * plan))} швидше за рівномірний план</b>` : '<b class="ok">в межах плану</b>';
-      $('heroSub').innerHTML = `з ${uah(plan)} · витрачено ${Math.round(used * 100)}% · ${pace}`;
-      $('pace').innerHTML = `<div class="pace-track"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i>
-          <div class="pace-mark" style="left:${(share * 100).toFixed(1)}%"><span>сьогодні</span></div></div>
-        <div class="pace-leg"><span>витрачено ${uah(spent)}</span><span>з 1 жовтня минуло ${Math.round(share * 100)}% року</span></div>`;
+      $('heroSub').textContent = `з ${uah(plan)}`;
+      $('pace').innerHTML = `<div class="pace-track"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
+        <div class="pace-leg"><span>витрачено ${uah(spent)}</span><span>${Math.round(used * 100)}%</span></div>`;
       $('hero').classList.remove('hidden');
       $('bsSum').textContent = uah(left);
       $('bsSum').classList.toggle('neg', left < 0);
@@ -1995,7 +1964,7 @@
     const list = histFiltered();
     const exp = list.reduce((a, o) => a + o.expense, 0), inc = list.reduce((a, o) => a + o.income, 0);
     $('histSum').textContent = list.length
-      ? `${list.length} операцій · витрати ${uah(exp)}${inc ? ` · аванси ${uah(inc)}` : ''}` : '';
+      ? `${list.length} ${plural(list.length, 'операція', 'операції', 'операцій')} · витрати ${uah(exp)}${inc ? ` · аванси ${uah(inc)}` : ''}` : '';
     const shown = list.slice(0, hist.limit);
     const dayTot = {};
     shown.forEach(o => { dayTot[o.date] = (dayTot[o.date] || 0) + o.expense; });
@@ -2006,17 +1975,19 @@
       const title = inc ? (o.description || 'Аванс') : (o.description || o.category || 'Витрата');
       const sub = [inc ? 'аванс' : o.category.replace(/^\d+\s*/, ''), o.vendor].filter(Boolean).map(esc).join(' · ');
       const link = safeUrl(o.receipt) ? `<a class="op-link" href="${esc(safeUrl(o.receipt))}" target="_blank" rel="noopener">чек ↗</a>`
-        : o.needsReceipt ? '<span class="st need">звірити чек</span>' : (o.expense > 0 ? '<span class="st nr">без чека</span>' : '');
+        : (o.expense > 0 && !o.needsReceipt ? '<span class="st nr">без чека</span>' : ''); // «звірити чек» каже сама кнопка «Додати фото чека»
       const st = `${stTag(o)}${o.over ? '<span class="st over">перевищення</span>' : ''}`;
       const btns = [
-        o.needsReceipt ? `<button type="button" class="chk on" data-act="photo" data-id="${esc(o.id)}">Додати фото чека</button>` : '',
         o.deletable && o.editable ? `<button type="button" class="chk" data-act="edit" data-id="${esc(o.id)}">Змінити</button>` : '',
         o.deletable ? `<button type="button" class="chk del" data-act="cancel" data-id="${esc(o.id)}">Видалити</button>` : '',
       ].join('');
-      const acts = btns ? `<div class="op-actions">${btns}</div>` : '';
-      return head + `<div class="op" data-id="${esc(o.id)}" style="--i:${Math.min(oi, 10)}">${opIcon(o)}
+      // Фото чека просимо одразу; «Змінити» й «Видалити» — після натискання на запис.
+      const acts = o.needsReceipt ? `<div class="op-actions"><button type="button" class="chk on" data-act="photo" data-id="${esc(o.id)}">Додати фото чека</button></div>` : '';
+      const box = btns ? `<div class="op-more-box hidden"><div class="op-actions">${btns}</div></div>` : '';
+      const more = btns ? `<button type="button" class="op-more" aria-expanded="false" aria-label="Дії із записом: ${esc(title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>` : '';
+      return head + `<div class="op${btns ? ' can' : ''}" data-id="${esc(o.id)}" style="--i:${Math.min(oi, 10)}">${opIcon(o)}
         <div class="op-main"><div class="op-title">${esc(title)}</div><div class="op-sub">${sub}</div><div>${st}</div>${acts}</div>
-        <div class="op-right"><div class="op-amt${inc ? ' inc' : ''}">${inc ? '+' : '−'}${uah(inc ? o.income : o.expense)}</div>${link}</div></div>`;
+        <div class="op-right"><div class="op-amt${inc ? ' inc' : ''}">${inc ? '+' : '−'}${uah(inc ? o.income : o.expense)}</div>${link}</div>${more}${box}</div>`;
     }).join('') : `<div class="empty">${hist.ops.length ? 'Нічого не знайдено' : 'Цього року ще немає операцій'}</div>`;
     $('histMore').classList.toggle('hidden', list.length <= hist.limit);
     $('histMore').textContent = `Показати ще (${list.length - shown.length})`;
@@ -2028,7 +1999,15 @@
   });
   $('histMore').onclick = () => { hist.limit += 50; renderHistory(); };
   $('ops').onclick = ev => {
-    const b = ev.target.closest('button[data-act]'); if (!b) return;
+    const b = ev.target.closest('button[data-act]');
+    if (!b) { // натиснули на сам запис — показуємо або ховаємо дії
+      const row = ev.target.closest('.op.can');
+      if (!row || row.classList.contains('editing') || ev.target.closest('a, .op-edit, .op-actions') || String(getSelection())) return;
+      const box = row.querySelector('.op-more-box'), on = box.classList.contains('hidden');
+      fold(box, on); row.classList.toggle('open', on);
+      row.querySelector('.op-more').setAttribute('aria-expanded', on);
+      return;
+    }
     const o = hist.ops.find(x => x.id === b.dataset.id); if (!o) return;
     if (b.dataset.act === 'edit') openEdit(o, b.closest('.op'));
     else if (b.dataset.act === 'photo') startAttach(o, b);
@@ -2147,18 +2126,17 @@
   let chartData = null;
   const chartRO = window.ResizeObserver ? new ResizeObserver(() => {
     if (!chartData || $('viewStats').classList.contains('hidden')) return;
-    const w = $('burnChart').clientWidth;
+    const w = $('monthChart').clientWidth;
     if (w && w !== chartData.w) drawCharts();
   }) : null;
   function renderCharts(d) {
-    chartData = { months: d.months || [], plan: (d.categories || []).reduce((a, c) => a + c.plan, 0), w: 0 };
-    if (chartRO && !chartData.ro) { chartRO.observe($('burnChart')); chartData.ro = true; }
+    chartData = { months: d.months || [], w: 0 };
+    if (chartRO && !chartData.ro) { chartRO.observe($('monthChart')); chartData.ro = true; }
     drawCharts();
   }
   function drawCharts() {
-    chartData.w = $('burnChart').clientWidth || 320;
-    renderBurnChart(chartData.months, chartData.plan, chartData.w);
-    renderMonthChart(chartData.months, chartData.plan, $('monthChart').clientWidth || chartData.w);
+    chartData.w = $('monthChart').clientWidth || 320;
+    renderMonthChart(chartData.months, chartData.w);
   }
   /** Скільки місяців навчального року (з жовтня) уже почалося, разом із поточним. */
   const monthsStarted = () => Math.min(12, ((new Date().getMonth() + 3) % 12) + 1);
@@ -2178,81 +2156,14 @@
     document.addEventListener('pointerdown', off);
   }
 
-  /** «Темп витрат»: накопичені витрати з 1 жовтня проти рівномірного плану до бюджету + прогноз за поточним темпом. */
-  function renderBurnChart(months, plan, W) {
-    const box = $('burnChart'), leg = $('burnLeg');
-    if (!months.length || !plan) { box.innerHTML = '<div class="empty">Немає бюджету — нема з чим порівнювати</div>'; leg.innerHTML = ''; return; }
-    const H = 210, top = 22, bottom = 24, left = 4, right = 4, ih = H - top - bottom, iw = W - left - right;
-    const share = yearShare(), started = monthsStarted();
-    // точки факту: 1 жовтня = 0, кінець кожного минулого місяця, поточний місяць — на сьогоднішній даті
-    const pts = [{ t: 0, v: 0 }]; let cum = 0;
-    for (let i = 0; i < started; i++) {
-      cum += months[i].expense;
-      pts.push({ t: i === started - 1 ? share : (i + 1) / 12, v: cum, i });
-    }
-    const spent = cum, proj = share > 0.08 ? spent / share : null; // на початку року прогноз ще нічого не значить
-    // Прогноз не розтягує шкалу: якщо він далеко за бюджетом, лінія просто виходить за верх графіка.
-    const max = Math.max(plan, spent) * 1.3;
-    const X = t => left + t * iw, Y = v => top + ih - v / max * ih;
-    const over = spent > plan, cls = over ? ' over' : '';
-    const f = n => n.toFixed(1);
-    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Темп витрат: витрачено ${uah(spent)} з ${uah(plan)}">`;
-    // бюджет — стеля
-    svg += `<line class="ceil" x1="${left}" x2="${W - right}" y1="${f(Y(plan))}" y2="${f(Y(plan))}"/>`;
-    svg += `<text x="${left}" y="${f(Y(plan) - 6)}">бюджет ${compact(plan)} ₴</text>`;
-    // рівномірний план
-    svg += `<path class="plan" d="M${f(X(0))},${f(Y(0))} L${f(X(1))},${f(Y(plan))}"/>`;
-    // факт
-    const line = pts.map((p, k) => `${k ? 'L' : 'M'}${f(X(p.t))},${f(Y(p.v))}`).join(' ');
-    const last = pts[pts.length - 1];
-    svg += `<path class="area" d="${line} L${f(X(last.t))},${f(Y(0))} Z"/>`;
-    svg += `<path class="line${cls}" d="${line}"/>`;
-    if (proj) {
-      const slope = (proj - last.v) / (1 - last.t), tEnd = proj > max ? last.t + (max - last.v) / slope : 1;
-      svg += `<path class="proj${proj > plan ? ' over' : ''}" d="M${f(X(last.t))},${f(Y(last.v))} L${f(X(tEnd))},${f(Y(Math.min(proj, max)))}"/>`;
-    }
-    svg += `<line class="xhair hidden" x1="0" x2="0" y1="${top}" y2="${top + ih}"/>`;
-    svg += `<circle class="dot${cls}" cx="${f(X(last.t))}" cy="${f(Y(last.v))}" r="4.5"/>`;
-    // вісь місяців: Жов … Вер, поточний — жирним
-    svg += `<line class="axis" x1="${left}" x2="${W - right}" y1="${top + ih + .5}" y2="${top + ih + .5}"/>`;
-    const step = iw < 380 ? 2 : 1; // на вузькому екрані — через місяць
-    months.forEach((m, i) => {
-      if (i % step && i !== started - 1) return;
-      const cur = i === started - 1;
-      svg += `<text class="${cur ? 'cur' : ''}" x="${f(X((i + 0.5) / 12))}" y="${H - 6}" text-anchor="middle">${esc(SHORT[m.name] || m.name)}</text>`;
-    });
-    pts.slice(1).forEach(p => { svg += `<rect class="hit" data-k="${p.i}" x="${f(X(p.i / 12))}" y="0" width="${f(iw / 12)}" height="${H}"/>`; });
-    svg += '</svg>';
-    box.innerHTML = svg;
-
-    const svgEl = box.querySelector('svg'), xh = svgEl.querySelector('.xhair');
-    svgEl.querySelectorAll('.hit').forEach(h => {
-      const p = pts.find(q => q.i === +h.dataset.k);
-      const show = () => {
-        const x = X(p.t), byPlan = plan * p.t, name = months[p.i].name;
-        xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.classList.remove('hidden');
-        const when = p.i === started - 1 ? 'на сьогодні' : `на кінець: ${name.toLowerCase()}`;
-        chartTip(box, svgEl, `${esc(when)}<br>витрачено <b>${uah(p.v)}</b><br>рівномірно — <b>${uah(byPlan)}</b>`, x, Y(p.v));
-      };
-      h.addEventListener('pointerenter', show); h.addEventListener('click', show);
-    });
-    bindChartHide(box, svgEl, () => xh.classList.add('hidden'));
-
-    const gap = spent - plan * share;
-    const paceTxt = Math.abs(gap) < plan * 0.03 ? '<b class="ok">як за рівномірним планом</b>'
-      : gap > 0 ? `<b class="warn">на ${uah(gap)} швидше</b> за рівномірний план` : `<b class="ok">на ${uah(-gap)} повільніше</b> за рівномірний план`;
-    leg.innerHTML = `<span>витрачено <b>${uah(spent)}</b> · ${paceTxt}</span>` +
-      (proj ? `<span>за цим темпом до вересня — <b class="${proj > plan ? 'bad' : ''}">${uah(proj)}</b>${proj > plan ? ' (більше за бюджет)' : ''}</span>` : '');
-  }
-
-  /** Витрати по місяцях: минулі — стовпчики з підписом, майбутні — лише місце; пунктир — бюджет ÷ 12. */
-  function renderMonthChart(months, plan, W) {
+  /** Витрати по місяцях: минулі — стовпчики з підписом, майбутні — лише місце. */
+  function renderMonthChart(months, W) {
     const box = $('monthChart');
     if (!months.length) { box.innerHTML = '<div class="empty">Немає даних</div>'; return; }
     const H = 190, top = 26, bottom = 22, left = 4, right = 4;
     const ih = H - top - bottom, band = (W - left - right) / months.length, bw = Math.min(22, band * 0.6);
-    const started = monthsStarted(), avg = plan / 12;
-    const max = Math.max(...months.map(m => m.expense), avg, 1) * 1.08;
+    const started = monthsStarted();
+    const max = Math.max(...months.map(m => m.expense), 1) * 1.08;
     const y = v => top + ih - (v / max) * ih;
     const showVal = band >= 34; // підпис над кожним стовпчиком, якщо вміщається
     let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Витрати по місяцях">`;
@@ -2265,10 +2176,6 @@
       svg += `<text class="${i === started - 1 ? 'cur' : ''}" x="${cx}" y="${H - 6}" text-anchor="middle">${esc(SHORT[m.name] || m.name)}</text>`;
       if (!future) svg += `<rect class="hit" data-i="${i}" x="${cx - band / 2}" y="0" width="${band}" height="${H}"/>`;
     });
-    if (avg) {
-      svg += `<line class="mplan" x1="${left}" x2="${W - right}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/>`;
-      svg += `<text x="${W - right}" y="${(y(avg) - 5).toFixed(1)}" text-anchor="end">${compact(avg)} ₴ / міс</text>`;
-    }
     svg += `<line class="axis" x1="${left}" x2="${W - right}" y1="${top + ih + .5}" y2="${top + ih + .5}"/></svg>`;
     box.innerHTML = svg;
 
@@ -2430,7 +2337,7 @@
     adminSendInvites: 'Адмінка: запрошення', '—': 'Відхилені запити (без входу)',
   };
   const secs = ms => (ms / 1000).toLocaleString('uk-UA', { maximumFractionDigits: 1 }) + ' с';
-  const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
+  function plural(n, one, few, many) { return n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many; }
 
   /** Стовпчики: bars = [{label, v, err}] — підпис під кожним n-м, червона частина — збої. */
   function statChart(bars, labelEvery, aria) {
@@ -2784,7 +2691,7 @@
     const plan = d.categories.reduce((a, c) => a + c.plan, 0), spent = d.categories.reduce((a, c) => a + c.spent, 0);
     const bal = d.balance ? d.balance.amount : null;
     const kpis = [
-      ['Бюджет', uah(plan), `${d.categories.length} категорій`],
+      ['Бюджет', uah(plan), `${d.categories.length} ${plural(d.categories.length, 'категорія', 'категорії', 'категорій')}`],
       ['Витрачено', uah(spent), plan ? `${Math.round(spent / plan * 100)}% бюджету` : '—'],
       bal !== null && bal < 0 ? ['До відшкодування', uah(-bal), d.balance.month, 'owed'] : ['На руках', bal === null ? '—' : uah(bal), d.balance ? d.balance.month : ''],
     ].map(([k, v, sub, cls]) => `<div class="kpi ${cls || ''}"><div class="k">${k}</div><b>${v}</b><div class="sub">${esc(sub)}</div></div>`).join('')
@@ -3104,12 +3011,6 @@
   }
 
   $('addCard').onclick = () => { const c = addCard(); c.el.scrollIntoView({ behavior: 'smooth' }); };
-  $('addAdvance').onclick = () => {
-    const first = cards[0];
-    const c = cards.length === 1 && isEmpty(first) ? first : addCard();
-    setAdvance(c, true);
-    c.el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   // Кілька фото → кожне окрема витрата. Порожню першу картку використовуємо під перше фото.
   $('bulkBtn').onclick = () => $('bulkFiles').click();
