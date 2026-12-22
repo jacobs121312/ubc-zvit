@@ -15,7 +15,7 @@ export const LIMITS = {
   MAX_LEN: { description: 300, vendor: 100, noReceiptReason: 300, overReason: 300 },
   UPLOAD_LIMIT: { files: 150, bytes: 1500 * 1024 * 1024, windowMs: 6 * 3600e3 },
   SESSION_DAYS: 30, SESSION_DAYS_ADMIN: 7, SESSIONS_PER_USER: 5,
-  STATS_DAYS: 60, STATS_ERRORS: 20,
+  STATS_DAYS: 60, STATS_ERRORS: 50,
 };
 
 /** Помилка для людини (текст показується як є). auth = true — повернути на вхід. */

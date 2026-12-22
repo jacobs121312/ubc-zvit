@@ -1,7 +1,7 @@
 // Дзеркало в «Звіт 26-27» служіння (для бухгалтерії). Джерело правди — D1; сюди лише дописуємо.
 // Зміни лягають у outbox у тій самій транзакції, що й запис у D1, і виконуються після відповіді (waitUntil),
 // а що не вдалося — повторює cron. Рядок операції шукається за її ID у колонці K, тож повтор не створює дубль.
-import { monthName, stamp, receiptUrl } from './util.js';
+import { monthName, stamp, receiptUrl, fy } from './util.js';
 import { sheetsGet, sheetsValues, sheetsBatchUpdate, fileMeta, patchFile, monthFolderId } from './google.js';
 
 const FIRST_ROW = 8;          // перший рядок даних на аркуші місяця
@@ -139,6 +139,7 @@ function rowCells(o, urls) {
 async function syncOp(env, sheet, id) {
   const o = await env.DB.prepare('SELECT * FROM ops WHERE id = ?').bind(id).first();
   if (!o) return;
+  if (o.fy !== fy(env)) throw new Error(`Операція ${o.fy} року — у таблицю іншого року не пишемо`); // аркуші місяців у них однакові
   const { results: rec } = await env.DB.prepare('SELECT file_id FROM op_receipts WHERE op_id = ? ORDER BY pos').bind(id).all();
   const urls = rec.map(r => receiptUrl(r.file_id));
   const name = monthName(o.date), sid = await sheet.sheetId(name);

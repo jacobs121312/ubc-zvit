@@ -1,6 +1,6 @@
-// Дії на запис: подання витрат і авансів, фото чеків, редагування, видалення, позначки адміна.
+// Дії на запис: подання витрат і авансів, фото чеків, редагування, видалення.
 // Усе пишеться в D1 одразу (атомарно, batch); дзеркало в Google-таблиці — після відповіді (outbox).
-import { LIMITS, UserError, validateCard, checkReceiptType, receiptBaseName, receiptExt, receiptUrl, monthName, round2, stamp, dmy } from './util.js';
+import { LIMITS, UserError, validateCard, checkReceiptType, receiptBaseName, receiptExt, receiptUrl, monthName, round2, stamp, dmy, fy } from './util.js';
 import { requireMinistry, ministryById, categoriesWithSpent } from './data.js';
 import { requireAdmin, nbuRate } from './read.js';
 import { fileMeta, patchFile, monthFolderId, preUploadFolderId, openUploadSessions, uploadInline } from './google.js';
@@ -223,8 +223,8 @@ async function writeOp(ctx, ministry, item, cats, key) {
   const st = [];
   let result;
   if (item.type === 'advance') {
-    st.push(env.DB.prepare(`INSERT INTO ops (id, ministry_id, type, date, amount, orig, description, by_email, created_at)
-      VALUES (?, ?, 'advance', ?, ?, ?, ?, ?, ?)`).bind(base, ministry.id, item.date, item.amount, orig, item.description, email, now));
+    st.push(env.DB.prepare(`INSERT INTO ops (id, ministry_id, type, date, amount, orig, description, by_email, created_at, fy)
+      VALUES (?, ?, 'advance', ?, ?, ?, ?, ?, ?, ?)`).bind(base, ministry.id, item.date, item.amount, orig, item.description, email, now, fy(env)));
     result = { month, row: 0, advance: true, id: base };
   } else {
     validateCard(ctx.env, Object.assign({}, item, { currency: 'UAH' }), cats.map(c => c.name)); // категорія — зі списку
@@ -240,11 +240,11 @@ async function writeOp(ctx, ministry, item, cats, key) {
     const opIds = parts.map((pt, k) => (parts.length > 1 ? `${base}-${k + 1}` : base));
     parts.forEach((pt, k) => {
       st.push(env.DB.prepare(`INSERT INTO ops (id, ministry_id, type, date, amount, orig, category, description, vendor, has_receipt,
-          receipt_text, no_receipt_reason, over, over_reason, part_of, part_note, by_email, created_at)
-        VALUES (?, ?, 'expense', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(opIds[k], ministry.id, item.date, pt.amount, orig,
+          receipt_text, no_receipt_reason, over, over_reason, part_of, part_note, by_email, created_at, fy)
+        VALUES (?, ?, 'expense', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(opIds[k], ministry.id, item.date, pt.amount, orig,
         pt.category, item.description, item.vendor, item.hasReceipt ? 1 : 0, receiptText, item.noReceiptReason,
         over.length ? 1 : 0, over.length ? item.overReason : '', parts.length > 1 ? base : null,
-        parts.length > 1 ? `Частина ${k + 1} з ${parts.length} одного чека на ${item.amount} грн` : '', email, now));
+        parts.length > 1 ? `Частина ${k + 1} з ${parts.length} одного чека на ${item.amount} грн` : '', email, now, fy(env)));
       ids.forEach((fid, pos) => st.push(env.DB.prepare('INSERT INTO op_receipts (op_id, file_id, pos) VALUES (?, ?, ?)').bind(opIds[k], fid, pos)));
     });
     result = { month, row: 0, rows: [], receiptUrls: ids.map(receiptUrl), id: base, ids: opIds };
@@ -289,7 +289,7 @@ export async function attachReceipts(ctx, ministryId, id, receiptUrls) {
 
 async function loadOp(env, ministry, id) {
   if (!/^[\w-]{1,80}$/.test(String(id || ''))) throw new UserError('Невідома операція.');
-  const o = await env.DB.prepare('SELECT * FROM ops WHERE id = ? AND ministry_id = ? AND deleted_at IS NULL').bind(id, ministry.id).first();
+  const o = await env.DB.prepare('SELECT * FROM ops WHERE id = ? AND ministry_id = ? AND fy = ? AND deleted_at IS NULL').bind(id, ministry.id, fy(env)).first();
   if (!o) throw new UserError('Операцію не знайдено — можливо, її вже змінили. Оновіть сторінку.');
   return o;
 }
@@ -384,22 +384,4 @@ export async function adminDeleteOperation(ctx, folderId, id) {
   const email = requireAdmin(ctx);
   const ministry = await ministryById(ctx.env, folderId);
   return deleteOp(ctx, ministry, await loadOp(ctx.env, ministry, id), email, 'Видалення (адмін)');
-}
-
-/** Позначки адміна: «Перевірено» / «Відшкодовано». */
-export async function adminSetStatus(ctx, folderId, id, kind, on) {
-  const email = requireAdmin(ctx);
-  if (kind !== 'checked' && kind !== 'reimbursed') throw new UserError('Невідомий статус.');
-  const ministry = await ministryById(ctx.env, folderId);
-  const o = await loadOp(ctx.env, ministry, id);
-  const now = Date.now(), col = kind === 'checked' ? 'checked' : 'reimbursed', label = kind === 'checked' ? 'Перевірено' : 'Відшкодовано';
-  await ctx.env.DB.batch([
-    ctx.env.DB.prepare(`UPDATE ops SET ${col}_by = ?, ${col}_at = ? WHERE id = ?`).bind(on ? email : null, on ? now : null, o.id),
-    logEntry(ctx.env, ministry.id, email, on ? label : `Знято «${label}»`, `${monthName(o.date)}: ${opSummary(o)}`),
-    enqueue(ctx.env, ministry.id, 'upsert_op', { id: o.id }),
-  ]);
-  kick(ctx, ministry.id);
-  const fmt = (s, by, at) => (by ? `${s} ${by}, ${new Date(at).toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv' })}` : '');
-  const n = { ...o, [`${col}_by`]: on ? email : null, [`${col}_at`]: on ? now : null };
-  return { checked: fmt('✓', n.checked_by, n.checked_at), reimbursed: fmt('₴', n.reimbursed_by, n.reimbursed_at) };
 }

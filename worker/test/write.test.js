@@ -176,12 +176,10 @@ describe('редагування, видалення, позначки', () => {
     expect(g.drive.trashed).toEqual(['own']); // fileB — не з нашого завантаження, лишається
   });
 
-  it('позначки адміна блокують редагування лідером', async () => {
-    const r = await api('admin@ubchurch.lviv.ua', 'adminSetStatus', 'm1', 'o3', 'checked', true);
-    expect(r.result.checked).toMatch(/^✓ admin@ubchurch.lviv.ua, /);
+  it('запис, позначений у таблиці як перевірений, лідер не змінює', async () => {
+    await env.DB.prepare("UPDATE ops SET checked_by = 'admin@ubchurch.lviv.ua', checked_at = 1 WHERE id = 'o3'").run();
     expect((await api(L, 'editOperation', 'm1', 'o3', { amount: 1 })).error).toMatch(/уже перевірено/);
     expect((await api(L, 'cancelOperation', 'm1', 'o3')).error).toMatch(/уже перевірено/);
-    expect((await api(L, 'adminSetStatus', 'm1', 'o3', 'checked', false)).error).toBe('Немає доступу адміністратора.');
     expect((await api('admin@ubchurch.lviv.ua', 'adminDeleteOperation', 'm1', 'o3')).ok).toBe(true);
   });
 });

@@ -3,10 +3,12 @@
 //  • importMinistry — «Звіт 26-27» служіння → categories, opening_balance, ops (+ посилання на чеки). Повторний запуск
 //    безпечний: ключ — ID операції з колонки K; рядкам без ID він присвоюється й дописується в K.
 //  • reconcile — звірка сум і кількостей таблиця ↔ D1.
-import { MONTHS, FY_ORDER, round2, splitEmails } from './util.js';
+import { MONTHS, FY_ORDER, round2, splitEmails, fy } from './util.js';
 import { sheetsGet, sheetsValues, sheetsBatchUpdate, listChildren, copyAsSheet } from './google.js';
 
-const FIRST_ROW = 8, MAX_ROW = 600, REPORT_NAME = 'Звіт 26-27', XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const FIRST_ROW = 8, MAX_ROW = 600, XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+/** Назва звіту поточного фінансового року: «Звіт 26-27». */
+export const reportName = env => `Звіт ${fy(env) % 100}-${(fy(env) + 1) % 100}`;
 const TOTAL_RE = /^\s*Total Expenses/i;
 
 export function parseFolderId(link) {
@@ -43,11 +45,11 @@ export async function syncSettings(env) {
 export async function reportSheetId(env, ministry, create) {
   if (ministry.report_sheet_id) return ministry.report_sheet_id;
   const files = await listChildren(env, ministry.id);
-  let f = files.find(x => x.name.startsWith(REPORT_NAME) && x.mimeType === 'application/vnd.google-apps.spreadsheet');
+  let f = files.find(x => x.name.startsWith(reportName(env)) && x.mimeType === 'application/vnd.google-apps.spreadsheet');
   if (!f && create) {
     const xlsx = files.find(x => x.name === 'Звіт.xlsx') || files.find(x => x.mimeType === XLSX);
     if (!xlsx) throw new Error(`У папці «${ministry.name}» не знайдено «Звіт.xlsx».`);
-    f = await copyAsSheet(env, xlsx.id, ministry.id, REPORT_NAME);
+    f = await copyAsSheet(env, xlsx.id, ministry.id, reportName(env));
   }
   const receipts = files.find(x => x.mimeType === 'application/vnd.google-apps.folder' && /^Чеки/i.test(x.name));
   if (!f) return null;
@@ -145,7 +147,7 @@ export async function importMinistry(env, ministryId, { create = false } = {}) {
       const [date, inc, exp, cat, desc, vendor, receipt, reason, checked, reimb, id0] = r.v;
       const income = num(inc), expense = num(exp);
       if (!income && !expense) continue;
-      const iso = isoFromSerial(date) || `${(MONTHS.indexOf(b.name) >= 9 ? Number(env.FISCAL_YEAR_START || 2026) : Number(env.FISCAL_YEAR_START || 2026) + 1)}-${String(MONTHS.indexOf(b.name) + 1).padStart(2, '0')}-01`;
+      const iso = isoFromSerial(date) || `${MONTHS.indexOf(b.name) >= 9 ? fy(env) : fy(env) + 1}-${String(MONTHS.indexOf(b.name) + 1).padStart(2, '0')}-01`;
       sheetTotals.income += income; sheetTotals.expense += expense; sheetTotals.count++;
       let id = String(id0 || '').trim();
       if (!id) { id = crypto.randomUUID(); writeIds.push({ gid: b.gid, row: r.row, id }); }
@@ -155,8 +157,8 @@ export async function importMinistry(env, ministryId, { create = false } = {}) {
       const extra = [...String(r.note || '').matchAll(/https:\/\/drive\.google\.com\/file\/d\/([\w-]{20,})/g)].map(m => m[1]);
       const files = [...new Set([file, ...extra].filter(Boolean))];
       st.push(env.DB.prepare(`INSERT INTO ops (id, ministry_id, type, date, amount, category, description, vendor, has_receipt, receipt_text,
-          no_receipt_reason, over, over_reason, by_email, created_at, checked_by, checked_at, reimbursed_by, reimbursed_at, note, sheet_month, sheet_row, source)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'import')
+          no_receipt_reason, over, over_reason, by_email, created_at, checked_by, checked_at, reimbursed_by, reimbursed_at, note, sheet_month, sheet_row, fy, source)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'import')
         ON CONFLICT (id) DO UPDATE SET type = excluded.type, date = excluded.date, amount = excluded.amount, category = excluded.category,
           description = excluded.description, vendor = excluded.vendor, has_receipt = excluded.has_receipt, receipt_text = excluded.receipt_text,
           no_receipt_reason = excluded.no_receipt_reason, over = excluded.over, over_reason = excluded.over_reason, by_email = excluded.by_email,
@@ -167,7 +169,7 @@ export async function importMinistry(env, ministryId, { create = false } = {}) {
         /^\d/.test(String(cat || '')) ? String(cat).trim() : '',
         adv ? String(desc || '').replace(/^Аванс:?\s*/, '').trim() : String(desc || '').trim(), String(vendor || '').trim(),
         /^\s*(так|yes)/i.test(String(receipt || '')) || files.length ? 1 : 0, String(receipt || '').trim(), String(reason || '').trim(),
-        meta.over ? 1 : 0, meta.overReason, meta.by, meta.at, chk.by, chk.at, rb.by, rb.at, r.note, b.name, r.row));
+        meta.over ? 1 : 0, meta.overReason, meta.by, meta.at, chk.by, chk.at, rb.by, rb.at, r.note, b.name, r.row, fy(env)));
       st.push(env.DB.prepare('DELETE FROM op_receipts WHERE op_id = ? AND EXISTS (SELECT 1 FROM ops WHERE id = ? AND source = \'import\')').bind(id, id));
       files.forEach((f, pos) => st.push(env.DB.prepare(`INSERT OR IGNORE INTO op_receipts (op_id, file_id, pos)
         SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM ops WHERE id = ? AND source = 'import')`).bind(id, f, pos, id)));
@@ -187,7 +189,7 @@ async function reconcileDb(env, ministryId) {
   const r = await env.DB.prepare(`SELECT COUNT(*) AS count,
       COALESCE(SUM(CASE WHEN type = 'advance' THEN amount END), 0) AS income,
       COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS expense
-    FROM ops WHERE ministry_id = ? AND deleted_at IS NULL`).bind(ministryId).first();
+    FROM ops WHERE ministry_id = ? AND fy = ? AND deleted_at IS NULL`).bind(ministryId, fy(env)).first();
   return { income: round2(r.income), expense: round2(r.expense), count: r.count };
 }
 

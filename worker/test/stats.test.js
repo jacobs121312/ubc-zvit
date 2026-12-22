@@ -29,4 +29,21 @@ describe('статистика', () => {
     const hashes = await env.DB.prepare('SELECT hash FROM stat_users').all();
     expect(JSON.stringify(hashes.results)).not.toContain('@'); // пошти не зберігаються
   });
+
+  it('сторінка сповіщає про збій: без пошти, видно адмінові, не більше ліміту', async () => {
+    const L = 'luba@ubchurch.lviv.ua', A = 'admin@ubchurch.lviv.ua';
+    await api(L, 'reportClient', 'hidden-send', { w: 375, ver: 'версія 1' });
+    await api(L, 'reportClient', 'bug', { detail: `x is not defined ${L}` });
+    expect((await api(L, 'reportClient', 'вигадане')).result).toEqual({ ok: false });
+    let is;
+    for (let i = 0; i < 50; i++) { is = (await api(A, 'adminIssues')).result; if (is.n === 2) break; await new Promise(r => setTimeout(r, 20)); }
+    expect(is.n).toBe(2);
+    const all = (await env.DB.prepare('SELECT m FROM stat_errors').all()).results.map(r => r.m);
+    expect(all).toContain('Картку заповнено, але кнопки «Надіслати» не видно · 375 px · версія 1');
+    expect(all).toContain('Збій сторінки: x is not defined …');
+    expect((await api(A, 'adminIssues', is.lastAt)).result.n).toBe(0);
+    expect((await api(L, 'adminIssues')).error).toBe('Немає доступу адміністратора.');
+    await env.DB.batch(Array.from({ length: 20 }, () => env.DB.prepare("INSERT INTO stat_errors (at, fn, m) VALUES (?, 'reportClient', 'x')").bind(Date.now())));
+    expect((await api(L, 'reportClient', 'hidden-send', {})).result.logged).toBeUndefined();
+  });
 });

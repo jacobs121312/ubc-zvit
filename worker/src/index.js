@@ -3,7 +3,7 @@
 import { UserError, authError } from './util.js';
 import { identify, isAdmin, startSession, endSession } from './auth.js';
 import { ministriesFor } from './data.js';
-import { recordStat, adminStats, pruneStats } from './stats.js';
+import { recordStat, adminStats, adminIssues, pruneStats, reportClient } from './stats.js';
 import * as read from './read.js';
 import * as ops from './ops.js';
 import * as admin from './admin.js';
@@ -22,6 +22,8 @@ const ACTIONS = {
   adminMinistrySummary: read.adminMinistrySummary,
   adminMinistryDetail: read.adminMinistryDetail,
   adminStats: ctx => { read.requireAdmin(ctx); return adminStats(ctx.env); },
+  adminIssues: (ctx, since) => { read.requireAdmin(ctx); return adminIssues(ctx.env, since); },
+  reportClient,
   submitExpenses: ops.submitExpenses,
   startUploads: ops.startUploads,
   startPreUploads: ops.startPreUploads,
@@ -29,7 +31,6 @@ const ACTIONS = {
   attachReceipts: ops.attachReceipts,
   cancelOperation: ops.cancelOperation,
   adminDeleteOperation: ops.adminDeleteOperation,
-  adminSetStatus: ops.adminSetStatus,
   adminCreateReport: admin.adminCreateReport,
   adminCreateAllReports: admin.adminCreateAllReports,
   adminSendInvites: admin.adminSendInvites,

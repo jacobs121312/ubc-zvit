@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-8RykwZ+CAmx473q3NhixNrPenTz5byC/QENyQ+8jn0I=' 'sha256-O5BO2u5wHgERY5G+lRT6a6a2MNpc4Vjor3twwPq7OLg='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-KLXwV5RR2iTRHx+4+CYrQM2Rf30lT+IcKm284At2pTU=' 'sha256-x5becYCoNM97MHXHFyGfkrfSl3JS9PcvXcMCrhfVX3M='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Звіт по витратах · УБЦ</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
@@ -848,17 +848,6 @@
     .thumb .upst.ok::after { content: ""; position: absolute; left: 7px; top: 4px; width: 5px; height: 9px;
       border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
     @keyframes spin { to { transform: rotate(360deg); } }
-    /* Повідомлення про технічні роботи (показується до дати в MAINT_UNTIL) */
-    .maint { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px;
-      background: rgba(0, 0, 0, .45); }
-    .maint-card { width: 100%; max-width: 400px; background: var(--surface); color: var(--text);
-      border-radius: 20px; padding: 22px 20px 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); text-align: center; }
-    .maint-ic { width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 14px; display: grid; place-items: center;
-      background: var(--warn-bg, #fbf1df); color: var(--warn, #b7791f); }
-    .maint-ic svg { width: 24px; height: 24px; }
-    .maint h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -0.02em; }
-    .maint p { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
-
     /* ---------- дизайн 11.2026 ---------- */
     /* Стрічка залишку: зʼявляється вгорі, коли великий блок залишку прокручено */
     .bstrip { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 10px;
@@ -965,14 +954,6 @@
 </head>
 <body>
 <main>
-  <div class="maint hidden" id="maint" role="dialog" aria-modal="true" aria-labelledby="maintTitle">
-    <div class="maint-card">
-      <div class="maint-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
-      <h2 id="maintTitle">Технічні роботи</h2>
-      <p>Сьогодні ведуться технічні роботи для пришвидшення сервісу. Можливі затримки або короткі перерви в роботі. Дякуємо за терпіння!</p>
-      <button type="button" id="maintOk">Зрозуміло</button>
-    </div>
-  </div>
   <header class="topbar">
     <div class="tb-brand"><span class="logo">УБЦ</span><div><div class="eyebrow">Українська Біблійна Церква</div>
     <h1>Звіт по витратах</h1></div>
@@ -1116,6 +1097,10 @@
     </div>
     <div id="admStats"></div>
     <div id="admList">
+      <div class="invite-bar hidden" id="issuesBar">
+        <span id="issuesText"></span>
+        <button type="button" id="issuesGo" style="width:auto;padding:10px 16px">Переглянути</button>
+      </div>
       <div class="kpis" id="admKpis"></div>
       <div class="invite-bar hidden" id="inviteBar">
         <span id="inviteText"></span>
@@ -1136,7 +1121,7 @@
     <div id="admDetail" class="hidden"></div>
   </div>
 </main>
-<div class="ver" id="ver">версія 22.12.2026 · 23:58</div>
+<div class="ver" id="ver">версія 23.12.2026 · 00:14</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -1340,21 +1325,6 @@
   }
   window.addEventListener('load', initGis);
 
-  // ---------- технічні роботи: повідомлення до кінця дня MAINT_UNTIL (за Києвом), раз за відкриття вкладки ----------
-  const MAINT_UNTIL = '2026-11-07';
-  (() => {
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' }); // рррр-мм-дд
-    let seen = false;
-    try { seen = sessionStorage.getItem('maint') === MAINT_UNTIL; } catch (e) {}
-    if (today > MAINT_UNTIL || seen) return;
-    const box = document.getElementById('maint');
-    box.classList.remove('hidden');
-    document.getElementById('maintOk').onclick = () => {
-      box.classList.add('hidden');
-      try { sessionStorage.setItem('maint', MAINT_UNTIL); } catch (e) {}
-    };
-  })();
-
   // ---------- тема: як у системі → світла → темна (вибір пам'ятається в браузері) ----------
   const THEME_ICONS = {
     auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
@@ -1479,9 +1449,23 @@
     },
   };
 
+  /** Сповістити сервер про збій (адмін бачить його в «Статистиці»). Вміст карток не надсилаємо. */
+  const reported = new Set();
+  function reportIssue(kind, detail = '') {
+    const key = `${kind}|${detail}`;
+    if (reported.has(key) || reported.size >= 5 || !authValid()) return;
+    reported.add(key);
+    const ver = document.getElementById('ver');
+    callApi('reportClient', [kind, { detail: String(detail).slice(0, 90), w: innerWidth, ver: ver ? ver.textContent : '' }]).catch(() => {});
+  }
+  window.addEventListener('error', ev => { // лише код самої сторінки, не розширень браузера
+    if (ev.error && String(ev.filename || '').startsWith(location.origin)) reportIssue('bug', ev.message);
+  });
+
   /** Збій у коді сторінки — не «зависаємо» мовчки, а кажемо, що робити. */
   function reportBug(e) {
     console.error(e);
+    if (e instanceof Error) reportIssue('bug', e.message);
     const m = document.getElementById('msg');
     if (m && !/\berr\b/.test(m.className)) { m.className += ' err'; m.textContent = 'Щось пішло не так на сторінці. Оновіть її (дані, що вже записані, не загубляться).'; }
   }
@@ -1851,7 +1835,6 @@
     const over = cats.filter(c => c.spent > c.plan);
     const ICO = {
       bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M12 8v4M12 15.5v.01"/></svg>',
-      wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
       over: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/></svg>',
       ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
     };
@@ -2097,7 +2080,6 @@
 
   // Перезапуск анімацій аналітики (при відкритті вкладки й після оновлення даних).
   const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let countRaf = 0;
   function animateStats() {
     const view = $('viewStats');
     if (view.classList.contains('hidden')) return;
@@ -2390,7 +2372,7 @@
     cancelOperation: 'Видалення запису лідером', adminDeleteOperation: 'Видалення запису адміном', getRate: 'Курс валют',
     startSession: 'Вхід (нова сесія)', endSession: 'Вихід', adminStats: 'Адмінка: статистика',
     adminListMinistries: 'Адмінка: список служінь', adminMinistrySummary: 'Адмінка: підсумки', adminMinistryDetail: 'Адмінка: служіння',
-    adminSetStatus: 'Адмінка: позначки', adminCreateReport: 'Адмінка: створення звіту', adminCreateAllReports: 'Адмінка: створення звітів',
+    reportClient: 'Збій на сторінці', adminIssues: 'Адмінка: нові збої', adminCreateReport: 'Адмінка: створення звіту', adminCreateAllReports: 'Адмінка: створення звітів',
     adminSendInvites: 'Адмінка: запрошення', '—': 'Відхилені запити (без входу)',
   };
   const secs = ms => (ms / 1000).toLocaleString('uk-UA', { maximumFractionDigits: 1 }) + ' с';
@@ -2452,7 +2434,7 @@
         <div class="chart">${dayChart}</div></section>
       <section class="card"><div class="sec-head"><h2>Сьогодні по годинах</h2><span class="hint">запити</span></div>
         <div class="chart">${hourChart}</div></section>
-      <section class="card"><div class="sec-head"><h2>Останні збої</h2><span class="hint">помилки сервера</span></div>
+      <section class="card"><div class="sec-head"><h2>Останні збої</h2><span class="hint">сервер і сторінка</span></div>
         ${errs || '<div class="empty">Збоїв не було</div>'}</section>
       <section class="card people"><div class="sec-head"><h2>Хто заходив</h2><span class="hint">за 30 днів: ${seen30} з ${st.people.length}</span></div>
         ${people || '<div class="empty">Немає людей у таблиці служінь</div>'}</section>
@@ -2474,7 +2456,7 @@
     const stats = b.dataset.v === 'stats';
     $('admSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     $('viewAdmin').classList.toggle('show-stats', stats);
-    if (stats) loadAdmStats();
+    if (stats) { loadAdmStats(); issuesViewed(); }
   };
 
   const ADM_FILTERS = [['all', 'Усі'], ['noReceipt', 'Без чека'], ['over', 'Перевищено'], ['noReport', 'Без звіту']];
@@ -2486,7 +2468,7 @@
     $('admFilters').onclick = ev => {
       const b = ev.target.closest('button'); if (b) setAdmFilter(b.dataset.f);
     };
-    // Плитки «Без чека» / «Неперевірені» — фільтр списку служінь (повторний клік — усі).
+    // Плитка «Без чека» — фільтр списку служінь (повторний клік — усі).
     const kpiClick = ev => {
       const k = ev.target.closest('.kpi[data-f]'); if (!k) return;
       if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
@@ -2516,6 +2498,7 @@
     };
     $('admMinistries').innerHTML = '<div class="empty">Завантаження служінь…</div>';
     wireInviteAll();
+    loadIssues();
     call('adminListMinistries').then(list => {
       adm.list = list; renderAdmList(); updateInviteBar();
       let next = 0;
@@ -2530,6 +2513,24 @@
       Array.from({ length: 4 }, worker);
     }).catch(e => { $('admMinistries').innerHTML = `<div class="msg err" style="display:block">${esc(errText(e))}</div>`; });
   }
+
+  // ---------- нові збої: смужка над списком служінь, зникає після перегляду «Статистики» ----------
+  let issuesAt = 0;
+  function loadIssues() {
+    let seen = 0;
+    try { seen = Number(localStorage.getItem('issuesSeen')) || 0; } catch (e) {}
+    call('adminIssues', seen).then(r => {
+      issuesAt = r.lastAt;
+      $('issuesBar').classList.toggle('hidden', !r.n);
+      $('issuesText').textContent = `Нові збої: ${r.n}. Останній: ${r.last}`;
+    }).catch(() => {}); // смужка необовʼязкова — адмінка працює й без неї
+  }
+  function issuesViewed() {
+    if (!issuesAt) return;
+    try { localStorage.setItem('issuesSeen', String(issuesAt)); } catch (e) {}
+    $('issuesBar').classList.add('hidden');
+  }
+  $('issuesGo').onclick = () => $('admSeg').querySelector('[data-v="stats"]').click();
 
   // ---------- «Звіт 26-27» усім служінням одразу ----------
   let reportsBusy = false;
@@ -2689,7 +2690,7 @@
     call('adminMinistryDetail', id).then(d => {
       if (adm.detail !== id) return;
       adm.d = d; renderAdmDetail();
-      if (d.status !== 'no-report') adm.sum[id] = Object.assign({}, adm.sum[id], { status: 'ok', count: d.count, noReceipt: d.noReceipt, unchecked: d.unchecked, unreimbursed: d.unreimbursed });
+      if (d.status !== 'no-report') adm.sum[id] = Object.assign({}, adm.sum[id], { status: 'ok', count: d.count, noReceipt: d.noReceipt });
     }).catch(e => {
       $('admDetail').querySelector('.card').innerHTML = `<div class="msg err" style="display:block">${esc(errText(e))}</div>`;
     });
@@ -3037,6 +3038,14 @@
   /** На телефоні «Надіслати» сховано, поки форма порожня: викликати після кожної зміни картки (текст, фото). */
   function updateDock() {
     document.body.classList.toggle('nothing-to-send', !busy && cards.every(c => isEmpty(c) && !c.advance));
+    clearTimeout(sendCheck);
+    sendCheck = setTimeout(checkSendVisible, 3000);
+  }
+  /** Запобіжник: картку заповнено, а «Надіслати» на екрані немає — людина не може подати витрату. */
+  let sendCheck = 0;
+  function checkSendVisible() {
+    if (busy || !canTakeReceipts() || cards.every(isEmpty)) return;
+    if (!$('submitAll').getClientRects().length) reportIssue('hidden-send');
   }
 
   $('addCard').onclick = () => { const c = addCard(); c.el.scrollIntoView({ behavior: 'smooth' }); };
@@ -3137,6 +3146,8 @@
     if (!d || !d.cards || !d.cards.length || d.ministryId !== $('ministry').value || cards.some(c => !isEmpty(c))) return;
     cards.splice(0).forEach(c => c.el.remove());
     restoreCards(d.cards);
+    const idleH = Math.floor((Date.now() - (d.at || Date.now())) / 36e5);
+    if (idleH >= 1) reportIssue('unsent', `карток: ${d.cards.length}, лежать ${idleH} год`);
     showMsg($('msg'), 'ok', `Відновлено незавершені картки: ${d.cards.length}. Перевірте їх і натисніть «Надіслати».`);
   }
   function restoreCards(list) {

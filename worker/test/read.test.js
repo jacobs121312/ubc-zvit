@@ -62,6 +62,17 @@ describe('getCategories', () => {
   it('чуже служіння — заборонено', async () => {
     expect(await api('luba@ubchurch.lviv.ua', 'getCategories', 'm3')).toMatchObject({ ok: false, error: 'Оберіть своє служіння.' });
   });
+  it('інший фінансовий рік не змішується з поточним; вереснева дата у звіті цього року — рахується', async () => {
+    const add = (id, date, year) => env.DB.prepare(`INSERT INTO ops (id, ministry_id, type, date, amount, category, created_at, fy)
+      VALUES (?, 'm1', 'expense', ?, 100, '3401 Події/заходи', 0, ?)`).bind(id, date, year).run();
+    await add('old', '2026-03-01', 2025);
+    await add('sept', '2026-09-28', 2026);
+    const r = (await api('luba@ubchurch.lviv.ua', 'getCategories', 'm1')).result;
+    expect(r.categories[0].spent).toBeCloseTo(2559.87 + 100, 2);
+    expect(r.ops.map(o => o.id)).toContain('sept');
+    expect(r.ops.map(o => o.id)).not.toContain('old');
+    expect((await api('admin@ubchurch.lviv.ua', 'adminDeleteOperation', 'm1', 'old')).error).toMatch(/не знайдено/);
+  });
   it('баланс = початковий залишок + аванси − витрати', async () => {
     const r = (await api('media@ubchurch.lviv.ua', 'getCategories', 'm3')).result;
     expect(r.balance.amount).toBeCloseTo(9202.5 - 12971.81, 2);
@@ -79,7 +90,7 @@ describe('адмінка', () => {
     expect(list.map(m => m.id)).toEqual(['m2', 'm1', 'm3']); // у порядку таблиці служінь
     expect(list.find(m => m.id === 'm2').users.map(u => u.email)).toEqual(['luba@ubchurch.lviv.ua', 'helper@ubchurch.lviv.ua']);
     const sum = (await api('admin@ubchurch.lviv.ua', 'adminMinistrySummary', 'm1')).result;
-    expect(sum).toMatchObject({ id: 'm1', status: 'ok', plan: 7000, spent: 2559.87, over: 0, count: 3, noReceipt: 0, unchecked: 3 });
+    expect(sum).toMatchObject({ id: 'm1', status: 'ok', plan: 7000, spent: 2559.87, over: 0, count: 3, noReceipt: 0 });
     const det = (await api('admin@ubchurch.lviv.ua', 'adminMinistryDetail', 'm1')).result;
     expect(det).toMatchObject({ status: 'ok', reportUrl: 'https://docs.google.com/spreadsheets/d/sheet1/edit', count: 3 });
     expect(det.ops.every(o => o.editable === false)).toBe(true);

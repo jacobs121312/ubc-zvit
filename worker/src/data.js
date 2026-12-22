@@ -48,11 +48,12 @@ export function opShape(o, receipts, email) {
   };
 }
 
+/** Операції поточного фінансового року (минулі роки лишаються в базі, але на сайті не змішуються). */
 async function loadOps(env, ministryId) {
   const [ops, rec] = await env.DB.batch([
-    env.DB.prepare('SELECT * FROM ops WHERE ministry_id = ? AND deleted_at IS NULL ORDER BY date DESC, created_at DESC').bind(ministryId),
+    env.DB.prepare('SELECT * FROM ops WHERE ministry_id = ? AND fy = ? AND deleted_at IS NULL ORDER BY date DESC, created_at DESC').bind(ministryId, fy(env)),
     env.DB.prepare(`SELECT r.op_id, r.file_id FROM op_receipts r JOIN ops o ON o.id = r.op_id
-      WHERE o.ministry_id = ? AND o.deleted_at IS NULL ORDER BY r.op_id, r.pos`).bind(ministryId),
+      WHERE o.ministry_id = ? AND o.fy = ? AND o.deleted_at IS NULL ORDER BY r.op_id, r.pos`).bind(ministryId, fy(env)),
   ]);
   const byOp = {};
   for (const r of rec.results) (byOp[r.op_id] = byOp[r.op_id] || []).push(r.file_id);
@@ -66,8 +67,8 @@ async function loadOps(env, ministryId) {
 export async function categoriesWithSpent(env, ministryId) {
   const { results } = await env.DB.prepare(`SELECT c.name, c.plan,
       COALESCE((SELECT SUM(amount) FROM ops o WHERE o.ministry_id = c.ministry_id AND TRIM(o.category) = TRIM(c.name)
-        AND o.type = 'expense' AND o.deleted_at IS NULL), 0) AS spent
-    FROM categories c WHERE c.ministry_id = ? ORDER BY c.sort`).bind(ministryId).all();
+        AND o.type = 'expense' AND o.fy = ?2 AND o.deleted_at IS NULL), 0) AS spent
+    FROM categories c WHERE c.ministry_id = ?1 ORDER BY c.sort`).bind(ministryId, fy(env)).all();
   return results.map(c => ({ name: c.name, plan: c.plan, spent: round2(c.spent), left: round2(c.plan - c.spent) }));
 }
 
@@ -101,8 +102,6 @@ export function opsStats(ops) {
   return {
     count: ops.length,
     noReceipt: exp.filter(o => !o.receipt).length,
-    unchecked: ops.filter(o => !o.checked).length,
-    unreimbursed: exp.filter(o => !o.reimbursed).length,
     overCount: exp.filter(o => o.over).length,
     lastDate: ops.length ? ops[0].date : '',
   };

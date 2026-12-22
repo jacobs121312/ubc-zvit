@@ -1,0 +1,11 @@
+#!/bin/sh
+# Перед публікацією (git push): тести сервера й подання витрати з телефона. Не пройшло — нічого не публікується.
+# Увімкнути на новому компʼютері: git config core.hooksPath scripts/hooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+log=$(mktemp)
+(cd worker && npx vitest run >"$log" 2>&1) & tests=$!
+node scripts/check-page.mjs; page=$?
+wait $tests; api=$?
+[ $api -eq 0 ] && echo "✓ тести сервера" || { tail -40 "$log"; echo "✗ тести сервера"; }
+rm -f "$log"
+[ $page -eq 0 ] && [ $api -eq 0 ] || { echo "Публікацію зупинено."; exit 1; }

@@ -7,7 +7,8 @@ export async function recordStat(env, fn, email, failure, out, ms) {
     const day = kyivDay(), hour = kyivHour(), name = fn || '—';
     // Подання повертає помилки окремих карток усередині успішної відповіді — для статистики це теж помилки.
     const cards = !failure && out && out.result && Array.isArray(out.result.results) ? out.result.results : [];
-    const msgs = failure ? [out && out.error] : cards.filter(r => r && r.error).map(r => r.error);
+    const logged = !failure && fn === 'reportClient' && out && out.result && out.result.logged; // збій, про який сповістила сторінка
+    const msgs = failure ? [out && out.error] : logged ? [logged] : cards.filter(r => r && r.error).map(r => r.error);
     const isAuth = !!(failure && failure.auth), isErr = !isAuth && msgs.length > 0;
     const st = [env.DB.prepare(`INSERT INTO stat_counts (day, hour, fn, n, e, a, t, x) VALUES (?, ?, ?, 1, ?, ?, ?, ?)
       ON CONFLICT (day, hour, fn) DO UPDATE SET n = n + 1, e = e + excluded.e, a = a + excluded.a,
@@ -21,6 +22,31 @@ export async function recordStat(env, fn, email, failure, out, ms) {
     }
     await env.DB.batch(st);
   } catch (e) { console.error('stat', e); }
+}
+
+const ISSUES = {
+  bug: d => `Збій сторінки: ${d || 'невідома помилка'}`,
+  'hidden-send': () => 'Картку заповнено, але кнопки «Надіслати» не видно',
+  unsent: d => `Картку заповнили, але не надіслали (${d})`,
+};
+const ISSUES_PER_HOUR = 20;
+
+/** Сторінка сама сповіщає про збій. Без вмісту карток і без пошти: лише вид, короткий текст, ширина екрана й версія. */
+export async function reportClient(ctx, kind, info) {
+  const text = Object.prototype.hasOwnProperty.call(ISSUES, kind) ? ISSUES[kind] : null;
+  if (!text) return { ok: false };
+  const { n } = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM stat_errors WHERE fn = 'reportClient' AND at > ?").bind(Date.now() - 3600e3).first();
+  if (n >= ISSUES_PER_HOUR) return { ok: true }; // один зламаний телефон не має витіснити решту журналу
+  const clean = (v, max) => String(v == null ? '' : v).replace(/\S+@\S+/g, '…').replace(/\s+/g, ' ').trim().slice(0, max);
+  const i = info && typeof info === 'object' ? info : {};
+  return { ok: true, logged: [text(clean(i.detail, 90)), Number(i.w) > 0 ? `${Math.round(Number(i.w))} px` : '', clean(i.ver, 24)].filter(Boolean).join(' · ') };
+}
+
+/** Нові збої для смужки в адмінці: скільки їх після since (типово — за 7 днів) і який останній. */
+export async function adminIssues(env, since) {
+  const from = Math.max(Number(since) || 0, Date.now() - 7 * 864e5);
+  const { results } = await env.DB.prepare('SELECT at, m FROM stat_errors WHERE at > ? ORDER BY at DESC, id DESC').bind(from).all();
+  return { n: results.length, lastAt: results.length ? results[0].at : 0, last: results.length ? results[0].m : '' };
 }
 
 /** Прибирання старих днів — раз на добу з cron. */
