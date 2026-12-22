@@ -88,7 +88,8 @@ async function check(cdp, base, view) {
     return t && (t === e || e.contains(t)) ? { x, y } : null; })()`);
   const press = async (sel, what, scroll = true) => {
     step = what;
-    const p = await point(sel, scroll);
+    let p = await point(sel, scroll);
+    for (let i = 0; !p && i < 10; i++) { await sleep(100); p = await point(sel, scroll); } // блок може ще плавно розкриватися
     if (!p) throw new Error(`${what}: не видно або чимось закрито`);
     if (view.mobile) {
       await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
@@ -126,6 +127,7 @@ async function check(cdp, base, view) {
     const card = sent[0] && sent[0].args[1][0];
     if (sent.length !== 1 || !card || String(card.amount).replace(',', '.') !== '123.45' || card.category !== CAT || card.vendor !== 'Тест') throw new Error('на сервер пішло не те: ' + JSON.stringify(sent));
     if (!(await js(`document.querySelectorAll('#cards .card, #cards > *').length > 0 && !document.querySelector('#cards .amount').value`))) throw new Error('після подання форма не очистилася');
+    await until(`!document.querySelector('.fly, .folding')`, 'анімація не завершилася: чек лишився на екрані');
     const bug = calls.find(c => c.fn === 'reportClient');
     if (bug) problems.push('сторінка сповістила про збій: ' + JSON.stringify(bug.args));
   };
