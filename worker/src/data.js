@@ -59,10 +59,13 @@ async function loadOps(env, ministryId) {
   return { ops: ops.results, byOp };
 }
 
-/** Категорії із залишками (як аркуш «БЮДЖЕТ»): витрачено = сума витрат категорії за рік. */
+/**
+ * Категорії із залишками (як аркуш «БЮДЖЕТ»): витрачено = сума витрат категорії за рік.
+ * Порівнюємо без крайніх пробілів: у бюджетах деякі назви мають пробіл у кінці, а в перенесених витратах його немає.
+ */
 export async function categoriesWithSpent(env, ministryId) {
   const { results } = await env.DB.prepare(`SELECT c.name, c.plan,
-      COALESCE((SELECT SUM(amount) FROM ops o WHERE o.ministry_id = c.ministry_id AND o.category = c.name
+      COALESCE((SELECT SUM(amount) FROM ops o WHERE o.ministry_id = c.ministry_id AND TRIM(o.category) = TRIM(c.name)
         AND o.type = 'expense' AND o.deleted_at IS NULL), 0) AS spent
     FROM categories c WHERE c.ministry_id = ? ORDER BY c.sort`).bind(ministryId).all();
   return results.map(c => ({ name: c.name, plan: c.plan, spent: round2(c.spent), left: round2(c.plan - c.spent) }));

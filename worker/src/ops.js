@@ -112,7 +112,7 @@ async function claimUploads(env, urls, ministry, email, item) {
     for (const f of metas) {
       const r = await env.DB.prepare(`INSERT INTO receipts (file_id, ministry_id, by_email, name, status, created_at)
         VALUES (?, ?, ?, ?, 'used', ?) ON CONFLICT (file_id) DO NOTHING`).bind(f.id, ministry.id, email, f.name, now).run();
-      if (!r.meta.changes) throw new UserError('Це фото чека вже використано в іншій витраті.');
+      if (!r.meta.changes) throw Object.assign(new UserError('Це фото чека вже використано в іншій витраті.'), { photoUsed: true });
       claimed.push(f.id);
     }
   } catch (e) {
@@ -186,17 +186,31 @@ export async function submitExpenses(ctx, ministryId, forms) {
   for (const [i, form] of forms.entries()) {
     if (keys[i] && done[keys[i]]) { results[i] = done[keys[i]]; continue; }
     let item;
-    try { item = await prepare(ctx, ministry, form); } catch (e) { results[i] = { error: errText(e) }; continue; }
+    try { item = await prepare(ctx, ministry, form); } catch (e) {
+      results[i] = (e.photoUsed && await savedResult(env, keys[i], 5)) || { error: errText(e) };
+      continue;
+    }
     try {
       results[i] = await writeOp(ctx, ministry, item, cats, keys[i]);
       cats = await categoriesWithSpent(env, ministry.id); // наступна картка бачить новий залишок
     } catch (e) {
       await releaseReceipts(env, item.receiptIds || []);
-      results[i] = { error: errText(e) };
+      results[i] = (!(e instanceof UserError) && await savedResult(env, keys[i])) || { error: errText(e) };
     }
   }
   kick(ctx, ministry.id);
   return { results };
+}
+
+/** Результат, який уже записав паралельний запит із тим самим ключем картки (tries — скільки разів зачекати на нього). */
+async function savedResult(env, key, tries = 1) {
+  if (!key) return null;
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise(r => setTimeout(r, 400));
+    const row = await env.DB.prepare('SELECT result FROM op_keys WHERE key = ?').bind(key).first();
+    if (row) return JSON.parse(row.result);
+  }
+  return null;
 }
 
 const errText = e => (e instanceof UserError ? e.message : (console.error(e), 'Сталася помилка на сервері. Спробуйте ще раз за хвилину.'));
@@ -237,7 +251,8 @@ async function writeOp(ctx, ministry, item, cats, key) {
     opIds.forEach(id => st.push(enqueue(env, ministry.id, 'upsert_op', { id })));
   }
   if (item.type === 'advance') st.push(enqueue(env, ministry.id, 'upsert_op', { id: base }));
-  if (key) st.push(env.DB.prepare('INSERT OR REPLACE INTO op_keys (key, result, created_at) VALUES (?, ?, ?)').bind(key, JSON.stringify(result), now));
+  // Той самий ключ удруге — помилка UNIQUE, і вся картка відкочується: паралельний повтор не створить дубль.
+  if (key) st.push(env.DB.prepare('INSERT INTO op_keys (key, result, created_at) VALUES (?, ?, ?)').bind(key, JSON.stringify(result), now));
   await env.DB.batch(st);
   return result;
 }
@@ -312,7 +327,7 @@ export async function editOperation(ctx, ministryId, id, changes) {
   let over = !!o.over, overReason = o.over_reason;
   if (!advance) {
     const c = cats.find(x => x.name === item.category);
-    const avail = c.left + (item.category === o.category ? o.amount : 0);
+    const avail = c.left + (item.category.trim() === o.category.trim() ? o.amount : 0);
     if (avail - item.amount < -0.005) {
       if (!item.overReason && !o.over) throw new UserError('Нова сума перевищує залишок бюджету категорії. Поясніть, чому перевищено.');
       over = true; overReason = item.overReason || overReason;

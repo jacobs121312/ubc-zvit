@@ -5,7 +5,10 @@ import { isAdmin } from './auth.js';
 export async function recordStat(env, fn, email, failure, out, ms) {
   try {
     const day = kyivDay(), hour = kyivHour(), name = fn || '—';
-    const isAuth = !!(failure && failure.auth), isErr = !!failure && !isAuth;
+    // Подання повертає помилки окремих карток усередині успішної відповіді — для статистики це теж помилки.
+    const cards = !failure && out && out.result && Array.isArray(out.result.results) ? out.result.results : [];
+    const msgs = failure ? [out && out.error] : cards.filter(r => r && r.error).map(r => r.error);
+    const isAuth = !!(failure && failure.auth), isErr = !isAuth && msgs.length > 0;
     const st = [env.DB.prepare(`INSERT INTO stat_counts (day, hour, fn, n, e, a, t, x) VALUES (?, ?, ?, 1, ?, ?, ?, ?)
       ON CONFLICT (day, hour, fn) DO UPDATE SET n = n + 1, e = e + excluded.e, a = a + excluded.a,
       t = t + excluded.t, x = MAX(x, excluded.x)`).bind(day, hour, name, isErr ? 1 : 0, isAuth ? 1 : 0, ms, ms)];
@@ -13,7 +16,7 @@ export async function recordStat(env, fn, email, failure, out, ms) {
       st.push(env.DB.prepare('INSERT OR IGNORE INTO stat_users (day, hash) VALUES (?, ?)').bind(day, (await sha256b64('st:' + email)).slice(0, 8)));
     }
     if (isErr) {
-      st.push(env.DB.prepare('INSERT INTO stat_errors (at, fn, m) VALUES (?, ?, ?)').bind(Date.now(), name, String(out && out.error || '').slice(0, 160)));
+      for (const m of new Set(msgs)) st.push(env.DB.prepare('INSERT INTO stat_errors (at, fn, m) VALUES (?, ?, ?)').bind(Date.now(), name, String(m || '').slice(0, 160)));
       st.push(env.DB.prepare('DELETE FROM stat_errors WHERE id NOT IN (SELECT id FROM stat_errors ORDER BY id DESC LIMIT ?)').bind(LIMITS.STATS_ERRORS));
     }
     await env.DB.batch(st);

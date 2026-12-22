@@ -22,6 +22,10 @@ describe('статистика', () => {
     expect(luba).toMatchObject({ devices: 1, church: true });
     expect(luba.ministries.sort()).toEqual(['Дитячий клуб', 'Діти з інвалідністю'].sort());
     expect(st.people.some(p => p.email === 'admin@ubchurch.lviv.ua')).toBe(true);
+    await recordStat(env, 'submitExpenses', 'luba@ubchurch.lviv.ua', null, { ok: true, result: { results: [{ id: 'a' }, { error: 'Оберіть категорію зі списку.' }] } }, 50);
+    const st2 = (await api('admin@ubchurch.lviv.ua', 'adminStats')).result;
+    expect(st2.days[st2.days.length - 1].e).toBe(2); // відхилена картка — теж помилка
+    expect(st2.errors.map(x => x.m)).toContain('Оберіть категорію зі списку.');
     const hashes = await env.DB.prepare('SELECT hash FROM stat_users').all();
     expect(JSON.stringify(hashes.results)).not.toContain('@'); // пошти не зберігаються
   });

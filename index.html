@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-8RykwZ+CAmx473q3NhixNrPenTz5byC/QENyQ+8jn0I=' 'sha256-QiCHHlf5z30uVwU02Ytl0X27xB5zsiAcCjHd9tniurI='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-8RykwZ+CAmx473q3NhixNrPenTz5byC/QENyQ+8jn0I=' 'sha256-O5BO2u5wHgERY5G+lRT6a6a2MNpc4Vjor3twwPq7OLg='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Звіт по витратах · УБЦ</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
@@ -1136,7 +1136,7 @@
     <div id="admDetail" class="hidden"></div>
   </div>
 </main>
-<div class="ver" id="ver">версія 14.12.2026 · 18:42</div>
+<div class="ver" id="ver">версія 22.12.2026 · 23:58</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -2850,7 +2850,7 @@
       if (ev.isTrusted && t.matches('.amount, .currency')) el.querySelector('.qrHint').textContent = '';
       if (t.matches('.amount, .dateText, .date, .currency')) updateRate(card);
       if (t.matches('.amount, .splitAmt')) updateSplitSum(card);
-      checkOver(); saveDraftSoon();
+      updateDock(); checkOver(); saveDraftSoon();
     };
     el.addEventListener('input', onEdit);
     el.addEventListener('change', onEdit);
@@ -3031,8 +3031,12 @@
   function updateSubmit() {
     const b = $('submitAll');
     b.disabled = busy || !categories.length || !cards.length;
-    document.body.classList.toggle('nothing-to-send', !busy && cards.every(c => isEmpty(c) && !c.advance));
+    updateDock();
     if (!busy) b.textContent = cards.length > 1 ? `Надіслати все (${cards.length})` : 'Надіслати';
+  }
+  /** На телефоні «Надіслати» сховано, поки форма порожня: викликати після кожної зміни картки (текст, фото). */
+  function updateDock() {
+    document.body.classList.toggle('nothing-to-send', !busy && cards.every(c => isEmpty(c) && !c.advance));
   }
 
   $('addCard').onclick = () => { const c = addCard(); c.el.scrollIntoView({ behavior: 'smooth' }); };
@@ -3364,6 +3368,7 @@
     });
     add.querySelector('.addText').textContent = card.files.length ? 'Ще фото' : 'Фото чека';
     if (card.files.length) clearFieldErr(add);
+    updateDock();
   }
 
   function readRaw(f) {

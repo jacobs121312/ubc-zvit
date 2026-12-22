@@ -44,6 +44,22 @@ describe('submitExpenses', () => {
     expect((await ops('m1')).filter(o => o.description === 'папір')).toHaveLength(1);
   });
 
+  it('одночасні повтори того самого opId — один запис', async () => {
+    const adv = { type: 'advance', date: '2026-11-06', amount: 7, description: 'паралельно', opId: 'card-race-1' };
+    // дві однакові картки в одному запиті обидві минають перевірку «вже подано» — гарантовано дублює ключ
+    const same = await api(L, 'submitExpenses', 'm1', [adv, adv]);
+    const more = await Promise.all([1, 2, 3].map(() => api(L, 'submitExpenses', 'm1', [{ ...adv, opId: 'card-race-2' }])));
+    expect(new Set(same.result.results.map(r => r.id)).size).toBe(1);
+    expect(new Set(more.map(r => r.result.results[0].id)).size).toBe(1);
+    expect((await ops('m1')).filter(o => o.description === 'паралельно')).toHaveLength(2);
+  });
+
+  it('пробіл у кінці назви категорії не губить витрати', async () => {
+    await env.DB.prepare("UPDATE categories SET name = '3401 Події/заходи ' WHERE ministry_id = 'm1' AND sort = 1").run();
+    const cats = (await api(L, 'getCategories', 'm1')).result.categories;
+    expect(cats[0]).toMatchObject({ name: '3401 Події/заходи ', spent: 2559.87 });
+  });
+
   it('перевищення бюджету — лише з поясненням', async () => {
     const no = await api(L, 'submitExpenses', 'm1', [card({ amount: 4000 })]);
     expect(no.result.results[0].error).toMatch(/перевищує залишок бюджету «Події\/заходи»/);
