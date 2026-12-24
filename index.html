@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-KLXwV5RR2iTRHx+4+CYrQM2Rf30lT+IcKm284At2pTU=' 'sha256-crWj6WohacjMHBUjAjO2gfXEqufyx4UmUKKCA/V7cRE='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-WRkVlKs9av5dpt5dq+H1YmPDxq82wQhU1qSXeE8K+e4=' 'sha256-gTvMwFdrGxWej348Txb2Kbku4Lkd2oj4FcVrBGtjKdY='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Звіт по витратах · УБЦ</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
@@ -91,7 +91,7 @@
     .balance .k, .kpi .k { font-size: 12px; font-weight: 500; color: var(--muted); }
     .balance b { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
     .balance .hint { font-size: 13px; }
-    .balance.owed b, .kpi.owed b { color: var(--err); }
+    .kpi.owed b { color: var(--err); }
 
     label { display: block; font-weight: 500; font-size: 13px; color: var(--muted); margin: 16px 0 6px; }
     .hint { font-weight: 400; color: var(--muted); }
@@ -140,9 +140,7 @@
     .add-photo:hover { border-color: var(--text); color: var(--text); }
     .add-photo svg { width: 22px; height: 22px; }
     .add-photo em { font-style: normal; }
-    /* Перетягування чеків (комп'ютер): підказка на кнопці, підсвітка картки й сторінки */
-    .add-photo .addHint { display: none; font-size: 11px; opacity: .7; text-align: center; padding: 0 6px; }
-    @media (hover: hover) and (pointer: fine) { .add-photo .addHint { display: block; } }
+    /* Перетягування чеків (комп'ютер): підсвітка картки й сторінки */
     .drop-on { outline: 2px dashed var(--accent); outline-offset: -2px; }
     .drop-on .add-photo { border-color: var(--accent); color: var(--accent); }
     body.dragging::before { content: ""; position: fixed; inset: 10px; z-index: 40; pointer-events: none;
@@ -164,9 +162,8 @@
       background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s ease;
     }
     .check input:checked { background: var(--primary); }
-    .check input:checked::after { transform: translateX(18px); background: var(--bg); }
+    .check input:checked::after { transform: translateX(18px); }
     .check input:focus { box-shadow: none; }
-    .left { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 16px; font-variant-numeric: tabular-nums; }
 
     /* Кнопки */
     button {
@@ -271,7 +268,6 @@
     .chart text.cur { fill: var(--text); font-weight: 600; }
     .chart text.val { fill: var(--text); font-weight: 600; }
     .chart .hit { fill: transparent; cursor: pointer; }
-    .chart .bar.future { fill: var(--surface-2) !important; }
     .kpi.cash { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); }
     .tip { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
       padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.35;
@@ -429,7 +425,7 @@
 
       /* «Аналітика»: плитки в ряд, категорії і місяці поруч */
       #viewStats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
-      #viewStats > .kpis, #viewStats > section:last-of-type { grid-column: 1 / -1; }
+      #viewStats > .sum, #viewStats > section:last-of-type { grid-column: 1 / -1; }
 
       /* «Адмін» */
       #admMinistries { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -502,7 +498,7 @@
     @media (prefers-reduced-motion: reduce) { .thumb.scan::after, .thumb .qrbox.new { animation: none; } }
     /* Блок, що згортається: для логіки він уже .hidden, на екрані ще зникає */
     .hidden.folding { display: block !important; }
-    .is-split .category, .is-split .left { display: none; }
+    .is-split .catBox { display: none; }
     .split-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
     .split-row select { flex: 1.7; min-width: 0; }
     .split-row input { flex: 1; min-width: 0; }
@@ -561,11 +557,11 @@
     :root {
       --bg: #f2f2ef; --surface: #ffffff; --surface-2: #f4f4f1;
       --border: #e6e6e3; --border-strong: #d2d2cd;
-      --text: #111113; --muted: #6b6b71; --faint: #8e8e94;
-      --accent: #2c64c9; --primary: #111113; --primary-text: #ffffff; --shadow: none;
-      --toast: #111113; --ok: #1f8a57; --ok-bg: #e6f4ec; --err: #c7362b; --err-bg: #fbe9e7;
-      --warn: #b7791f; --warn-bg: #fbf1df; --info: #2c64c9; --info-bg: #e8effb;
-      --c1: #2c64c9; --c1t: #e8effb; --c2: #1f8a57; --c2t: #e6f4ec; --c3: #d86a2b; --c3t: #fcece2;
+      --text: #111113; --muted: #6b6b71; --faint: #8e8e94; --chart: #1f3a5f; --low: #b7791f;
+      --accent: #2c64c9; --primary: #1f3a5f; --primary-text: #ffffff; --pick: #e7edf5; --shadow: none;
+      --toast: #111113; --slip: #ffffff; --ok: #1a7a4c; --ok-bg: #e6f4ec; --err: #c7362b; --err-bg: #fbe9e7;
+      --warn: #855a10; --warn-bg: #fbf1df; --info: #2c64c9; --info-bg: #e8effb;
+      --c1: #2c64c9; --c1t: #e8effb; --c2: #1a7a4c; --c2t: #e6f4ec; --c3: #d86a2b; --c3t: #fcece2;
       --c4: #c23d68; --c4t: #f9e7ee; --c5: #2a8c96; --c5t: #e3f3f4; --c6: #6b5d4f; --c6t: #efebe6;
       --tg: #2aabee;
     }
@@ -573,9 +569,9 @@
       :root:not([data-theme="light"]) {
         --bg: #000000; --surface: #141416; --surface-2: #1d1d20;
         --border: #26262a; --border-strong: #38383d;
-        --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b;
-        --accent: #6f9cf0; --primary: #f5f5f7; --primary-text: #000000;
-        --toast: #2c2c31; --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
+        --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b; --chart: #6f9cf0; --low: #f0b24a;
+        --accent: #6f9cf0; --primary: #2f5c96; --primary-text: #ffffff; --pick: #16253a;
+        --toast: #2c2c31; --slip: #2c2c31; --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
         --warn: #f0b24a; --warn-bg: rgba(240, 178, 74, .13); --info: #6f9cf0; --info-bg: rgba(111, 156, 240, .14);
         --c1: #6f9cf0; --c1t: rgba(111, 156, 240, .15); --c2: #3ccf87; --c2t: rgba(60, 207, 135, .14);
         --c3: #f08a4b; --c3t: rgba(240, 138, 75, .15); --c4: #f0709a; --c4t: rgba(240, 112, 154, .15);
@@ -585,9 +581,9 @@
     :root[data-theme="dark"] {
       --bg: #000000; --surface: #141416; --surface-2: #1d1d20;
       --border: #26262a; --border-strong: #38383d;
-      --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b;
-      --accent: #6f9cf0; --primary: #f5f5f7; --primary-text: #000000;
-      --toast: #2c2c31; --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
+      --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b; --chart: #6f9cf0; --low: #f0b24a;
+      --accent: #6f9cf0; --primary: #2f5c96; --primary-text: #ffffff; --pick: #16253a;
+      --toast: #2c2c31; --slip: #2c2c31; --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
       --warn: #f0b24a; --warn-bg: rgba(240, 178, 74, .13); --info: #6f9cf0; --info-bg: rgba(111, 156, 240, .14);
       --c1: #6f9cf0; --c1t: rgba(111, 156, 240, .15); --c2: #3ccf87; --c2t: rgba(60, 207, 135, .14);
       --c3: #f08a4b; --c3t: rgba(240, 138, 75, .15); --c4: #f0709a; --c4t: rgba(240, 112, 154, .15);
@@ -626,12 +622,12 @@
     .b-label { font-size: 13.5px; color: var(--muted); font-weight: 500; }
     .b-sum { font-size: 46px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; margin: 4px 0 6px;
       font-variant-numeric: tabular-nums; }
-    .b-sum span { color: var(--faint); font-weight: 600; }
+    .b-sum span { color: var(--muted); font-weight: 600; }
     .b-sum.neg { color: var(--err); }
     .b-sub { font-size: 14px; color: var(--muted); }
     .pace { margin: 14px 0 4px; }
     .pace-track { position: relative; height: 10px; border-radius: 99px; background: var(--surface); }
-    .pace-track > i { display: block; height: 100%; border-radius: 99px; background: var(--text); }
+    .pace-track > i { display: block; height: 100%; border-radius: 99px; background: var(--chart); }
     .pace-leg { display: flex; justify-content: space-between; gap: 10px; margin-top: 9px; font-size: 12.5px; color: var(--muted);
       font-variant-numeric: tabular-nums; }
 
@@ -727,9 +723,9 @@
     .kpi b { font-size: 24px; letter-spacing: -0.035em; }
     @media (max-width: 460px) { .kpi b { font-size: 5.1vw; } } /* «120 196,45 ₴» має вміститися повністю */
     .sec-head h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; }
-    .fill { background: var(--text); }
+    .fill { background: var(--chart); }
     .track { background: var(--surface-2); }
-    .chart .bar { fill: var(--text); }
+    .chart .bar { fill: var(--chart); }
     .chart .bar.active { fill: var(--accent); }
     .chart text { fill: var(--muted); font-size: 11px; }
     .op { gap: 13px; }
@@ -775,20 +771,82 @@
     @media (max-width: 420px) { .b-sum { font-size: 40px; } }
     /* телефон: спершу огляд і «Потребує уваги», далі замовлення коштів і баланс, потім форма */
     @media (max-width: 899px) {
-      #viewSubmit:not(.hidden) { display: flex; flex-direction: column; }
+      #viewSubmit:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
       .sub-main, .sub-side { display: contents; }
-      .sub-main > *, .sub-side > * { order: 5; }
-      #hero { order: 1; }
-      #balance { order: 2; margin: 16px 0 0; }
-      #attnBox { order: 3; margin-bottom: 14px; }
-      /* форма одразу після огляду — заради неї сторінку й відкривають */
-      #order { order: 6; margin-top: 14px; }
+      .sub-main > *, .sub-side > * { order: 5; grid-column: 1 / -1; }
+      /* гроші — один рядок: скільки лишилося і скільки на руках (чи поверне церква) */
+      #hero { order: 1; grid-column: 1; padding: 0 12px 0 4px; }
+      #balance { order: 2; grid-column: 2; margin: 0; padding: 0 4px 0 16px; background: none; border-radius: 0; border-left: 1px solid var(--border-strong) !important; gap: 0; }
+      #viewSubmit:has(#balance.hidden) #hero, #viewSubmit:has(#hero.hidden) #balance { grid-column: 1 / -1; }
+      #hero .pace { display: none; }
+      #hero .b-label, #balance .k { font-size: 13px; line-height: 1.4; }
+      #hero .b-sum, #balance b { font-size: clamp(16px, 5.4vw, 22px); line-height: 1.3; letter-spacing: -.03em; margin: 0; white-space: nowrap; }
+      #hero .b-sum .sk { height: 22px; margin: 4px 0; }
+      #hero .b-sub, #balance .hint { font-size: 12.5px; line-height: 1.35; }
+      #cards { order: 3; margin-top: 16px; }
+      .actions { order: 4; }
+      #attnBox { order: 5; margin-top: 12px; }
+      #attnBox.calm, #attnBox .sec-t { display: none; }
+      #attnBox .ic { width: 32px; height: 32px; border-radius: 10px; }
+      #attnBox .todo { padding: 10px 12px; }
+      #order { order: 6; margin-top: 12px; }
       #recentBox { order: 7; }
+      /* початок: тільки велика кнопка камери й три маленькі */
+      .card.start { background: none; padding: 0; margin-bottom: 8px; }
+      .card.start > :not(.expOnly), .card.start > .expOnly:has(.category), .card.start .check { display: none; }
+      .card.start .shoot { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 12px; min-height: 76px; padding: 12px 16px; border-radius: 18px; text-align: left; }
+      .card.start .shoot svg { width: 30px; height: 30px; grid-row: span 2; }
+      .card.start .shoot b { font-size: 18px; line-height: 1.25; align-self: end; }
+      .card.start .shoot small { align-self: start; }
+      body:not(.filling) .actions { grid-template-columns: 1fr; }
+      body:not(.filling) #addCard { display: none; }
+      body:not(.filling) #bulkBtn { background: none; color: var(--accent); padding: 10px; font-size: 14.5px; }
+      body:not(.filling) #bulkBtn svg { color: inherit; }
+      /* заповнення: на екрані лише форма */
+      body.filling:not(.tab-stats) .topbar, body.filling #hero, body.filling #balance, body.filling #attnBox, body.filling #order, body.filling #recentBox { display: none; }
+      .has-files:not(.is-advance) .seg { display: none; }
       /* «Надіслати» виїжджає знизу, коли в картці вже щось є */
       .dock { transition: transform .34s cubic-bezier(.2, .8, .2, 1), opacity .2s, visibility 0s; }
       body.nothing-to-send .dock { transform: translateY(100%); opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .34s; }
       @media (prefers-reduced-motion: reduce) { .dock, body.nothing-to-send .dock { transition: none; } }
     }
+    /* Чек: велика кнопка, поки фото немає; далі — мініатюри */
+    .shoot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 112px;
+      padding: 16px; border: 0; border-radius: 16px; background: var(--primary); color: #fff; }
+    .shoot svg { width: 30px; height: 30px; }
+    .shoot b { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+    .shoot small { font-size: 13px; font-weight: 400; line-height: 1.35; color: #d3deeb; }
+    .mouse { display: none; }
+    @media (hover: hover) and (pointer: fine) { .touch { display: none; } .mouse { display: inline; } .card:not(.start) .pick { display: none; } }
+    .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 8px; }
+    .pick button { padding: 13px 4px; border: 0; background: var(--surface-2); color: var(--text); font-size: 14.5px; }
+    .start .pick button { background: var(--surface); }
+    .card:not(.start) .pickNone, .card:not(.start) .pickAdv { display: none; }
+    @media (min-width: 900px) { .pick { display: none; } #cards { margin-top: 20px; } .dock { margin-bottom: 8px; } }
+    .has-files .shoot, .has-files .pick { display: none; }
+    .card:not(.has-files) .photos, .has-files .check:not(:has(:checked)) { display: none; }
+    .remove { color: var(--accent); min-height: 40px; font-size: 14.5px; }
+    .card-head { min-height: 40px; }
+    /* Дата одним дотиком і плитки категорій */
+    .days { display: flex; gap: 6px; }
+    .days button { flex: 1; padding: 0 6px; min-height: 48px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+    .days button[aria-pressed=true] { background: var(--primary); color: var(--primary-text); font-weight: 600; }
+    .days + .datebox { margin-top: 6px; }
+    @media (min-width: 521px) { .days button { min-height: 58px; } }
+    @media (max-width: 899px) { .reason { min-height: 52px; height: 52px; } .description, .advNote { min-height: 74px; height: 74px; } }
+    .catBox .category { display: none; }
+    .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 8px; }
+    .cats .sk { height: 58px; margin: 0; }
+    .cats button { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 58px; padding: 9px 12px; text-align: left; border: 2px solid transparent; border-radius: 14px;
+      background: var(--surface-2); color: var(--text); font-weight: 400; }
+    .cats b { font-size: 14px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+    .cats span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .cats span.neg { color: var(--err); }
+    .cats button[aria-pressed=true] { background: var(--pick); border-color: var(--primary); }
+    .catBox:has(.invalid) .cats button { border-color: color-mix(in srgb, var(--err) 45%, transparent); }
+    .allCats { width: auto; padding: 10px 0 2px; font-size: 14px; }
+    .card .amount { font-size: 28px !important; }
+    .balance.owed b, .kpi.owed.refund b { color: var(--ok); }
     /* вузький телефон: дата й сума — кожна на всю ширину, щоб суму було видно повністю */
     @media (max-width: 520px) {
       .row { flex-wrap: wrap; }
@@ -857,7 +915,7 @@
     .bstrip b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
     .bstrip b.neg { color: var(--err); }
     .bstrip .bs-track { flex: 1; min-width: 50px; max-width: 220px; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-left: auto; }
-    .bstrip .bs-track > i { display: block; height: 100%; border-radius: 99px; background: var(--text); }
+    .bstrip .bs-track > i { display: block; height: 100%; border-radius: 99px; background: var(--chart); }
     .bstrip .bs-track.over > i { background: var(--err); }
     body:not(.tab-stats) .bstrip.hidden, body.tab-stats .bstrip { display: none; }
     @media (min-width: 900px) { .bstrip { left: var(--side, 0); } }
@@ -923,7 +981,7 @@
     @media (min-width: 900px) { .umenu { display: none !important; } }
 
     /* Помилки біля полів */
-    .card .invalid, .card .add-photo.invalid { border-color: var(--err) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--err) 18%, transparent) !important; }
+    .card .invalid { border-color: var(--err) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--err) 18%, transparent) !important; }
     .msg .retry { display: block; width: auto; margin-top: 10px; padding: 8px 14px; font-size: 14px; }
     .ferr { margin: 5px 2px 0; font-size: 13px; color: var(--err); }
 
@@ -950,13 +1008,99 @@
     .adm-table .mini { display: inline-block; vertical-align: middle; width: 52px; height: 5px; margin-left: 6px; border-radius: 9px; background: var(--surface-2); overflow: hidden; }
     .adm-table .mini > i { display: block; height: 100%; background: var(--text); }
     .adm-table .mini.over > i { background: var(--err); }
+
+    /* ---------- дизайн 12.2026: спокійні операції, одне число, читабельність ---------- */
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+    .hint, .eyebrow, .hist-sum, .ver, .st-note { font-size: 13px; }
+    .st-note { color: var(--muted); }
+    .cat.over .fill { background: var(--err); }
+    .cat.low .fill { background: var(--low); }
+    .cat-left em { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--warn-bg); color: var(--warn);
+      font-style: normal; font-size: 12.5px; font-weight: 600; letter-spacing: 0; vertical-align: 1px; }
+    .sum { display: grid; gap: 16px; }
+    .sum .b-sum { font-size: clamp(32px, 10vw, 46px); white-space: nowrap; margin-bottom: 14px; }
+    .sum .pace-track { background: var(--surface-2); overflow: hidden; }
+    .pace-track.over > i { background: var(--err); }
+    .sum .pace-leg { font-size: 13px; }
+    .sum-side { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 14.5px; }
+    .sum-side b { font-size: 18px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .sum-side.owed b { color: var(--ok); }
+    .sum-side small { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+    @media (min-width: 900px) {
+      .sum { grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
+      .sum-side { grid-template-columns: 1fr; align-content: center; padding: 0 0 0 32px; border-top: 0; border-left: 1px solid var(--border); }
+      .sum-side b { font-size: 26px; }
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips button { width: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--surface-2); color: var(--text); font-size: 14.5px; font-weight: 500; }
+    .chips button b { margin-left: 3px; font-variant-numeric: tabular-nums; }
+    .chips button[aria-pressed=true] { background: var(--primary); color: var(--primary-text); }
+    .hist-tools .row3 { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .hist-tools .row3 select:last-child { grid-column: auto; }
+    .hist-tools select, .hist-tools input { min-height: 44px; }
+    .hist-sum { margin: 8px 0 0; }
+    .day { margin-top: 18px; font-size: 14px; color: var(--text); }
+    .day:first-child { margin-top: 10px; }
+    .op { padding: 9px 0; }
+    .op-right { min-width: 0; }
+    .op-link, .op-photo { position: relative; margin-top: 1px; font-size: 13px; font-weight: 600; }
+    .op-photo { display: inline-flex; align-items: center; gap: 4px; width: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--warn); }
+    .op-photo svg { width: 17px; height: 17px; }
+    .op-link::after, .op-photo::after { content: ""; position: absolute; inset: -14px -8px -12px -30px; } /* палець — не менше 44 px */
+    .op-more { width: 34px; height: 44px; margin: 0 -10px 0 -9px; color: var(--muted); }
+    #ops .op-actions, .recent .op-actions { padding: 6px 0 4px; }
+    .op .chk { min-height: 44px; padding: 5px 14px; }
+
+    .vends { display: flex; gap: 6px; min-height: 44px; margin-top: 6px; overflow: hidden; }
+    .vends button { width: auto; min-width: 0; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--pick); color: var(--text); font-size: 14px; font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vends button[aria-pressed=true] { background: var(--primary); color: var(--primary-text); }
+
+    .resume { order: 3; margin-top: 16px; }
+    .resume .shoot { min-height: 76px; padding: 12px 16px; border-radius: 18px; }
+    .resume .shoot b { font-size: 18px; }
+    .resume .shoot small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+    .resume .linkbtn { min-height: 44px; margin-top: 4px; }
+    body.paused #cards, body.paused .actions, body.paused .dock { display: none; }
+
+    .tb-brand > div { min-width: 0; }
+    #pageTitle { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.15; }
+    @media (max-width: 899px) {
+      .tabbar button, .tabbar a { font-size: 12.5px; }
+      #pageTitle { font-size: clamp(19px, 5.8vw, 24px); }
+      .avatar { width: 44px; height: 44px; }
+    }
+    .theme-btn { width: 44px; height: 44px; }
+    #ministryPills button, .seg button, .refresh, .logout, .sec-t .more, .splitTools .linkbtn, .remove, #bulkBtn, .card .check { min-height: 44px; }
+    .refresh { padding-left: 14px; padding-right: 14px; font-size: 14px; }
+    .sec-t { align-items: center; }
+
+    #eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-head h2 { flex: none; }
+    .sec-head .hint, .balance .k { font-size: 13px; }
+    @media (max-width: 360px) {
+      .hist-tools .row3 { grid-template-columns: 1fr; }
+      .sec-head .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+
+    /* Квитанція після подання — папірець із відірваним краєм, унизу екрана */
+    .toast.slip { width: min(400px, calc(100vw - 32px)); padding: 0; background: none; box-shadow: none; color: var(--text); filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .22)); }
+    .toast.slip > span { flex: 1; min-width: 0; padding: 14px 18px 22px; border-radius: 14px 14px 0 0; background: var(--slip);
+      -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; }
+    .toast.slip small, .toast.slip b { padding-right: 100px; }
+    .toast.slip small { display: block; font-size: 13px; color: var(--muted); }
+    .toast.slip b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .toast.slip em { display: block; font-style: normal; font-size: 14px; line-height: 1.35; }
+    .toast.slip .t-undo { position: absolute; right: 12px; top: 12px; min-height: 44px; background: none; color: var(--accent); }
+    .toast .t-undo { min-height: 44px; }
   </style>
 </head>
 <body class="nothing-to-send">
 <main>
   <header class="topbar">
-    <div class="tb-brand"><span class="logo">УБЦ</span><div><div class="eyebrow">Українська Біблійна Церква</div>
-    <h1>Звіт по витратах</h1></div>
+    <div class="tb-brand"><span class="logo">УБЦ</span><div><div class="eyebrow" id="eyebrow">Українська Біблійна Церква</div>
+    <h1 id="pageTitle">Звіт по витратах</h1></div>
     <button type="button" class="theme-btn" id="themeBtn"></button></div>
     <div class="who-row"><div class="who" id="who">Завантаження…</div><button type="button" class="logout hidden" id="logout">Вийти</button></div>
     <button type="button" class="avatar" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu" aria-label="Меню профілю"></button>
@@ -1007,13 +1151,10 @@
     </a>
   </div>
   <div class="balance hidden" id="balance"></div>
-  <div class="dock">
-    <button type="button" id="submitAll" disabled>Надіслати</button>
-  </div>
   </aside>
   <div class="sub-main">
   <section class="hero" id="hero">
-    <div class="b-label" id="heroLabel">Залишок бюджету на рік</div>
+    <div class="b-label" id="heroLabel">Лишилося на рік</div>
     <div class="b-sum" id="heroSum"><span class="sk big"></span></div>
     <div class="b-sub" id="heroSub"><span class="sk" style="width:70%"></span></div>
     <div class="pace" id="pace"><span class="sk" style="height:10px"></span></div>
@@ -1022,9 +1163,15 @@
     <div class="sec-t"><h2>Потребує уваги</h2></div>
     <div class="group" id="attn"></div>
   </div>
-  <div class="sec-t"><h2>Новий запис</h2></div>
 
+  <div class="resume hidden" id="resume">
+    <button type="button" class="shoot" id="resumeGo"><b>Продовжити</b><small id="resumeWhat"></small></button>
+    <button type="button" class="linkbtn" id="resumeDrop">Прибрати й почати нову</button>
+  </div>
   <div id="cards"></div>
+  <div class="dock">
+    <button type="button" id="submitAll" disabled>Надіслати</button>
+  </div>
 
   <div class="actions">
     <button type="button" class="secondary" id="addCard">
@@ -1047,10 +1194,10 @@
   </div>
 
   <div id="viewStats" class="hidden">
-    <div class="kpis" id="kpis"><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div><div class="kpi"><span class="sk" style="width:55%"></span><span class="sk" style="height:24px"></span></div></div>
+    <section class="card sum" id="sumCard"><div><span class="sk" style="width:40%"></span><span class="sk big"></span><span class="sk"></span></div></section>
 
     <section class="card">
-      <div class="sec-head"><h2>По категоріях</h2><span class="hint">скільки лишилося</span></div>
+      <div class="sec-head"><h2>По категоріях</h2><span class="hint">за часткою витраченого</span></div>
       <div id="catList"><span class="sk"></span><span class="sk" style="width:80%"></span><span class="sk" style="width:60%"></span></div>
     </section>
 
@@ -1068,6 +1215,7 @@
           <button type="button" class="refresh" id="refresh">Оновити</button>
         </div></div>
       <div class="hist-tools">
+        <div class="chips" id="histChips" role="group" aria-label="Які записи показати"></div>
         <input type="search" id="histQ" placeholder="Пошук: опис, постачальник, категорія" aria-label="Пошук операцій">
         <div class="row3">
           <select id="histMonth" aria-label="Місяць"></select>
@@ -1111,7 +1259,7 @@
     <div id="admDetail" class="hidden"></div>
   </div>
 </main>
-<div class="ver" id="ver">версія 25.12.2026 · 01:17</div>
+<div class="ver" id="ver">версія 25.12.2026 · 01:50</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -1137,7 +1285,7 @@
 <template id="cardTpl">
   <section class="card">
     <div class="card-head">
-      <h2 class="title">Витрата</h2>
+      <h2 class="title">Нова витрата</h2>
       <button type="button" class="remove">Прибрати</button>
     </div>
 
@@ -1148,11 +1296,21 @@
 
     <div class="expOnly">
     <div class="receipt">
+      <button type="button" class="shoot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>
+        <b><span class="touch">Сфотографувати чек</span><span class="mouse">Додати чек</span></b>
+        <small><span class="touch">суму візьмемо з QR-коду</span><span class="mouse">перетягніть сюди, вставте або виберіть файл</span></small>
+      </button>
+      <input type="file" class="cam" accept="image/*" capture="environment">
+      <div class="pick">
+        <button type="button" class="pickFile">З галереї</button>
+        <button type="button" class="pickNone">Без чека</button>
+        <button type="button" class="pickAdv">Аванс</button>
+      </div>
       <div class="photos">
         <label class="add-photo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>
-          <em class="addText">Фото чека</em>
-          <small class="addHint">або перетягніть / вставте</small>
+          <em class="addText">Ще фото</em>
           <input type="file" class="file" accept="image/*,application/pdf" multiple>
         </label>
       </div>
@@ -1166,18 +1324,21 @@
 
     <div class="row">
       <div>
-        <label><span class="expOnly">Дата</span><span class="advOnly">Коли отримав</span></label>
-        <div class="datebox">
-          <input type="text" class="dateText" inputmode="numeric" placeholder="дд.мм.рррр" maxlength="10">
-          <span class="calBtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-          <input type="date" class="date" aria-label="Обрати дату в календарі">
-        </div>
-      </div>
-      <div>
         <label>Сума</label>
         <div class="amt">
           <input type="number" class="amount" inputmode="decimal" step="0.01" min="0.01" placeholder="0">
           <select class="currency" aria-label="Валюта"><option value="UAH">₴</option></select>
+        </div>
+      </div>
+      <div>
+        <label><span class="expOnly">Дата</span><span class="advOnly">Коли отримав</span></label>
+        <div class="days" role="group" aria-label="Дата">
+          <button type="button" data-day="0">Сьогодні</button><button type="button" data-day="1">Вчора</button><button type="button" data-day="">Інша</button>
+        </div>
+        <div class="datebox hidden">
+          <input type="text" class="dateText" inputmode="numeric" placeholder="дд.мм.рррр" maxlength="10">
+          <span class="calBtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+          <input type="date" class="date" aria-label="Обрати дату в календарі">
         </div>
       </div>
     </div>
@@ -1185,9 +1346,16 @@
     <div class="qrHint"></div>
 
     <div class="expOnly">
-      <label>Категорія</label>
-      <select class="category"></select>
-      <div class="left"></div>
+      <label>Постачальник <span class="hint">· магазин або сервіс</span></label>
+      <input type="text" class="vendor" placeholder="Епіцентр" autocomplete="off">
+      <div class="vends hidden" role="group" aria-label="Знайомі постачальники"></div>
+
+      <label>Категорія <span class="hint catHint"></span></label>
+      <div class="catBox">
+        <select class="category" aria-hidden="true" tabindex="-1"></select>
+        <div class="cats" role="group" aria-label="Категорія"></div>
+        <button type="button" class="linkbtn allCats hidden"></button>
+      </div>
       <div class="splitBox">
         <div class="splitRows"></div>
         <div class="split-sum splitSum"></div>
@@ -1204,9 +1372,6 @@
 
       <label>Що це і для чого</label>
       <textarea class="description" placeholder="Батарейки для мікрофонів на недільне служіння"></textarea>
-
-      <label>Постачальник <span class="hint">· магазин або сервіс</span></label>
-      <input type="text" class="vendor" placeholder="Епіцентр">
     </div>
 
     <div class="advOnly">
@@ -1268,7 +1433,11 @@
     document.body.classList.toggle('signed-out', !on);
     document.getElementById('signin').classList.toggle('hidden', on);
     document.getElementById('logout').classList.toggle('hidden', !on);
-    if (!on) document.getElementById('who').textContent = 'Не виконано вхід';
+    if (!on) {
+      document.getElementById('who').textContent = 'Не виконано вхід';
+      document.getElementById('pageTitle').textContent = 'Звіт по витратах';
+      document.getElementById('eyebrow').textContent = 'Українська Біблійна Церква';
+    }
   }
 
   function signedIn(a) {
@@ -1575,7 +1744,14 @@
   }
   // Колір служіння — з палітри графіків (--c1…--c6), за порядком у списку.
   const ministryColor = id => `var(--c${Math.max(0, ministryList.findIndex(x => x.id === id)) % 6 + 1})`;
+  /** Одне служіння — його назва в заголовку. Кілька — назву вже видно в перемикачі. */
+  function showTitle() {
+    const own = ministryList.length === 1 && !document.body.classList.contains('tab-admin') ? ministryList[0].name : '';
+    $('pageTitle').textContent = own || 'Звіт по витратах';
+    $('eyebrow').textContent = own ? 'Звіт по витратах' : 'Українська Біблійна Церква';
+  }
   function showCurrentMinistry() {
+    showTitle();
     if (ministryList.length < 2) return;
     $('who').textContent = `${currentMinistryName()} · ${ME}`;
     $('who').classList.add('mc');
@@ -1669,10 +1845,11 @@
           // Мінус = лідер витратив більше, ніж отримав авансів → церква має відшкодувати.
           const owed = data.balance.amount < 0;
           $('balance').classList.toggle('owed', owed);
-          $('balance').innerHTML = `<span class="k">${owed ? 'До відшкодування' : 'На руках'}</span><b>${uah(Math.abs(data.balance.amount))}</b><span class="hint">${owed ? 'витрачено більше, ніж отримано авансів — церква поверне різницю' : 'аванси, на які ще немає чеків — це не залишок бюджету'} · ${esc(data.balance.month)}</span>`;
+          $('balance').innerHTML = `<span class="k">${owed ? 'Церква поверне' : 'На руках'}</span><b>${uah(Math.abs(data.balance.amount))}</b><span class="hint">${owed ? 'витрачено понад аванси' : 'аванси, на які ще немає чеків'}</span>`;
           $('balance').classList.remove('hidden');
         }
         renderDashboard(data);
+        cards.forEach(drawVendors);
         updateSubmit();
         checkOver();
         if (!draftChecked) { draftChecked = true; restoreDraft(); }
@@ -1681,7 +1858,7 @@
   function fillCategories(card) {
     fillSelect(card.el.querySelector('.category'));
     card.el.querySelectorAll('.splitCat').forEach(s => fillSelect(s));
-    showLeft(card);
+    drawCats(card);
   }
 
   const catLabel = n => { const m = String(n).trim().match(/^(\d{3,})\s+(.+)$/); return m ? `${m[2]} (${m[1]})` : String(n).trim(); };
@@ -1695,11 +1872,19 @@
     if (hit) sel.value = hit.name;
   }
 
-  function showLeft(card) {
-    const c = categories.find(c => c.name === card.el.querySelector('.category').value);
-    card.el.querySelector('.left').textContent = c ? `Залишок по бюджету: ${uah(c.left)} з ${uah(c.plan)}` : '';
+  /** Плитки категорій — вигляд для прихованого <select class="category">: спершу ті, з яких служіння вже платило. */
+  const CATS_SHOWN = 6;
+  function drawCats(card) {
+    const box = card.el.querySelector('.cats'), more = card.el.querySelector('.allCats'), sel = card.el.querySelector('.category').value;
+    if (!categories.length) { box.innerHTML = '<span class="sk"></span><span class="sk"></span>'; more.classList.add('hidden'); return; }
+    const list = categories.map((c, i) => ({ c, i })).sort((a, b) => (b.c.spent > 0) - (a.c.spent > 0) || a.i - b.i).map(x => x.c);
+    const all = card.allCats || list.length <= CATS_SHOWN + 1;
+    const shown = all ? list : list.filter((c, i) => i < CATS_SHOWN || c.name === sel);
+    box.innerHTML = shown.map(c => `<button type="button" data-cat="${esc(c.name)}" aria-pressed="${c.name === sel}">
+      <b>${esc(c.name.replace(/^\d+\s*/, '').trim())}</b><span class="${c.left < 0 ? 'neg' : ''}">${c.left < 0 ? 'перевищено на' : 'лишилося'} ${uah(Math.abs(c.left)).replace(/\s/g, '\u00a0')}</span></button>`).join('');
+    more.classList.toggle('hidden', all);
+    more.textContent = `Усі категорії (${list.length})`;
   }
-
 
   // ---------- вкладки ----------
   function setTab(tab) {
@@ -1709,6 +1894,7 @@
     $('viewStats').classList.toggle('hidden', tab !== 'stats');
     $('viewAdmin').classList.toggle('hidden', tab !== 'admin');
     if (tab === 'admin') openAdmin();
+    showTitle();
     document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     try { localStorage.setItem('tab', tab); } catch (e) {}
     window.scrollTo({ top: 0 });
@@ -1719,7 +1905,7 @@
     setTab(b.dataset.tab);
     if (from === i) return;
     // Рухаємо блоки всередині, а не саму вкладку: інакше закріплена «Надіслати» на мить зʼїде з місця.
-    const view = { submit: '#viewSubmit .sub-main > *, #viewSubmit .sub-side > :not(.dock)', stats: '#viewStats > *', admin: '#viewAdmin > *' }[b.dataset.tab];
+    const view = { submit: '#viewSubmit .sub-main > :not(.dock), #viewSubmit .sub-side > *', stats: '#viewStats > *', admin: '#viewAdmin > *' }[b.dataset.tab];
     document.querySelectorAll(view).forEach(el => move(el, [{ opacity: 0, transform: `translateX(${from < i ? 18 : -18}px)` }, { opacity: 1, transform: 'none' }], 260));
   });
   try { if (localStorage.getItem('tab') === 'stats') setTab('stats'); } catch (e) {} // «Адмін» — лише після перевірки прав
@@ -1733,32 +1919,35 @@
   const compact = n => n >= 1000 ? (Math.round(n / 100) / 10).toLocaleString('uk-UA') + ' тис' : Math.round(n).toLocaleString('uk-UA');
   const dmy = iso => iso.split('-').reverse().join('.');
 
+  /** 1234.5 → ['1 234', '50'] — копійки показуємо меншими. */
+  const splitSum = n => { const k = Math.round(Math.abs(n) * 100); return [Math.trunc(k / 100).toLocaleString('uk-UA'), String(k % 100).padStart(2, '0')]; };
+  /** Категорії, де гроші закінчуються, — першими. */
+  const used = c => c.plan > 0 ? c.spent / c.plan : c.spent > 0 ? Infinity : 0;
+  const byUse = cats => cats.map((c, i) => ({ c, i, u: used(c) })).sort((a, b) => (a.u === b.u ? a.i - b.i : b.u - a.u)).map(x => x.c);
+
   function renderDashboard(d) {
     $('refresh').textContent = 'Оновити';
     const cats = d.categories || [];
     const plan = cats.reduce((a, c) => a + c.plan, 0);
     const spent = cats.reduce((a, c) => a + c.spent, 0);
     const pct = plan ? Math.round(spent / plan * 100) : 0;
-    const advances = (d.months || []).reduce((a, m) => a + m.income, 0);
+    const left = plan - spent, bal = d.balance ? d.balance.amount : null;
+    const [whole, kop] = splitSum(plan ? left : spent);
+    $('sumCard').innerHTML = `<div><div class="b-label">${!plan ? 'Витрачено' : left < 0 ? 'Бюджет перевищено на' : 'Лишилося на рік'}</div>
+      <div class="b-sum${plan && left < 0 ? ' neg' : ''}">${whole}<span>,${kop} ₴</span></div>
+      ${plan ? `<div class="pace-track${left < 0 ? ' over' : ''}"><i style="width:${Math.min(100, spent / plan * 100).toFixed(1)}%"></i></div>
+      <div class="pace-leg"><span>витрачено ${uah(spent)} з ${uah(plan)}</span><span>${pct}%</span></div>` : ''}</div>` +
+      (bal === null ? '' : `<div class="sum-side${bal < 0 ? ' owed' : ''}"><span>${bal < 0 ? 'Церква поверне' : 'На руках'}</span><b>${uah(Math.abs(bal))}</b>
+        <small>${bal < 0 ? 'витрачено понад аванси' : 'аванси, на які ще немає чеків'}</small></div>`);
 
-    $('kpis').innerHTML = [
-      ['Бюджет на рік', plan, `${cats.length} ${plural(cats.length, 'категорія', 'категорії', 'категорій')}`],
-      ['Витрачено', spent, `${pct}% бюджету`],
-      ['Залишок', plan - spent, plan - spent < 0 ? 'бюджет перевищено' : 'до кінця року'],
-      d.balance && d.balance.amount < 0
-        ? ['До відшкодування', -d.balance.amount, 'витрачено більше за аванси', 'owed']
-        : ['На руках', d.balance ? d.balance.amount : null, `аванси без чеків · усього авансів ${uah(advances)}`, 'cash'],
-    ].map(([k, v, sub, cls]) => `<div class="kpi ${cls || ''}"><div class="k">${k}</div>` +
-      `<b${v === null ? '' : ` data-v="${v}"`}>${v === null ? '—' : uah(v)}</b><div class="sub">${sub}</div></div>`).join('');
-
-    $('catList').innerHTML = cats.length ? cats.map((c, ci) => {
+    $('catList').innerHTML = cats.length ? byUse(cats).map((c, ci) => {
       const code = (c.name.match(/^\d+/) || [''])[0];
       const name = c.name.replace(/^\d+\s*/, '').trim();
       const p = c.plan ? c.spent / c.plan * 100 : 0;
-      const over = c.spent > c.plan;
-      return `<div class="cat${over ? ' over' : ''}">
+      const over = c.spent > c.plan, low = !over && p >= 80;
+      return `<div class="cat${over ? ' over' : low ? ' low' : ''}">
         <div class="cat-name"><small>${esc(code)}</small>${esc(name)}</div>
-        <div class="cat-top"><b class="cat-left">${over ? 'перевищено на' : 'лишилося'} ${uah(Math.abs(c.plan - c.spent))}</b>
+        <div class="cat-top"><b class="cat-left">${over ? 'перевищено на' : 'лишилося'} ${uah(Math.abs(c.plan - c.spent))}${low ? `<em>${p >= 100 ? 'вичерпано' : 'закінчується'}</em>` : ''}</b>
           <span class="cat-val">${uah(c.spent)} з ${uah(c.plan)}</span></div>
         <div class="track" role="meter" aria-valuemin="0" aria-valuemax="${c.plan}" aria-valuenow="${c.spent}" aria-label="${esc(name)}">
           <div class="fill" style="width:${Math.min(100, p).toFixed(1)}%;--i:${ci}"></div></div>
@@ -1783,7 +1972,7 @@
   function opIcon(o) {
     if (isAdv(o)) return `<div class="op-ico inc">${ICO_INC}</div>`;
     const c = catColor(o.category);
-    return `<div class="op-ico" style="background:var(--c${c}t);color:var(--c${c})">${esc(catInitial(o.category))}</div>`;
+    return `<div class="op-ico" style="background:var(--c${c}t);color:var(--c${c});color:color-mix(in srgb, var(--c${c}) 72%, var(--text))">${esc(catInitial(o.category))}</div>`;
   }
   const UA_MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
   function dayLabel(iso) {
@@ -1800,22 +1989,20 @@
     const plan = cats.reduce((a, c) => a + c.plan, 0), spent = cats.reduce((a, c) => a + c.spent, 0);
     if (!plan) { $('hero').classList.add('hidden'); }
     else {
-      const left = plan - spent, used = spent / plan;
-      const whole = Math.trunc(Math.abs(left)).toLocaleString('uk-UA');
-      const kop = Math.round(Math.abs(left) % 1 * 100).toString().padStart(2, '0');
-      $('heroLabel').textContent = (left < 0 ? 'Бюджет перевищено на' : 'Залишок бюджету на рік') +
-        (ministryList.length > 1 ? ` · ${currentMinistryName()}` : '');
+      const left = plan - spent, share = spent / plan;
+      const [whole, kop] = splitSum(left);
+      $('heroLabel').textContent = left < 0 ? 'Бюджет перевищено на' : 'Лишилося на рік';
       $('heroSum').innerHTML = `${whole}<span>,${kop} ₴</span>`;
       $('heroSum').classList.toggle('neg', left < 0);
       $('heroSub').textContent = `з ${uah(plan)}`;
-      $('pace').innerHTML = `<div class="pace-track"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
-        <div class="pace-leg"><span>витрачено ${uah(spent)}</span><span>${Math.round(used * 100)}%</span></div>`;
+      $('pace').innerHTML = `<div class="pace-track"><i style="width:${Math.min(100, share * 100).toFixed(1)}%"></i></div>
+        <div class="pace-leg"><span>витрачено ${uah(spent)}</span><span>${Math.round(share * 100)}%</span></div>`;
       $('hero').classList.remove('hidden');
       $('bsSum').textContent = uah(left);
       $('bsSum').classList.toggle('neg', left < 0);
       $('bsOf').textContent = `з ${uah(plan)}`;
       $('bsTrack').classList.toggle('over', left < 0);
-      $('bsTrack').firstElementChild.style.width = Math.min(100, used * 100).toFixed(1) + '%';
+      $('bsTrack').firstElementChild.style.width = Math.min(100, share * 100).toFixed(1) + '%';
     }
     if (plan) {
       const w = Math.min(100, spent / plan * 100).toFixed(1) + '%', id = $('ministry').value;
@@ -1838,9 +2025,10 @@
     const item = (kind, cls, title, sub, go) => `<button type="button" class="todo" data-go="${go}"><span class="ic ${cls}">${ICO[kind]}</span>
       <span class="todo-m"><b>${title}</b><span>${sub}</span></span>${chev}</button>`;
     const rows = [];
-    if (needRc.length) rows.push(item('bad', 'warn', `Потрібно звірити чек: ${needRc.length}`, 'додайте фото · ' + esc([needRc[0].description || needRc[0].category.replace(/^\d+\s*/, ''), uah(needRc[0].expense)].filter(Boolean).join(' · ')) + (needRc.length > 1 ? ` і ще ${needRc.length - 1}` : ''), 'needReceipt'));
+    if (needRc.length) rows.push(item('bad', 'warn', `Бракує фото чека: ${needRc.length}`, esc([needRc[0].description || needRc[0].category.replace(/^\d+\s*/, ''), uah(needRc[0].expense)].filter(Boolean).join(' · ')) + (needRc.length > 1 ? ` і ще ${needRc.length - 1}` : ''), 'needReceipt'));
     if (noRc.length) rows.push(item('bad', 'bad', `Без чека: ${noRc.length}`, esc([noRc[0].description || noRc[0].category.replace(/^\d+\s*/, ''), uah(noRc[0].expense)].filter(Boolean).join(' · ')) + (noRc.length > 1 ? ` і ще ${noRc.length - 1}` : ''), 'noReceipt'));
     if (over.length) rows.push(item('over', 'warn', `Перевищено бюджет: ${over.length} ${over.length === 1 ? 'категорія' : 'категорії'}`, esc(over.map(c => c.name.replace(/^\d+\s*/, '').trim()).slice(0, 2).join(', ')), 'over'));
+    $('attnBox').classList.toggle('calm', !rows.length); // на телефоні «Усе в порядку» місця не займає
     if (!rows.length && ops.length) rows.push(item('ok', 'ok', 'Усе в порядку', 'усі витрати з чеками, бюджет не перевищено', 'all'));
     $('attn').innerHTML = rows.join('');
     $('attnBox').classList.toggle('hidden', !rows.length);
@@ -1849,24 +2037,8 @@
   function renderRecent() {
     const list = (hist.ops || []).slice(0, 5);
     $('recentBox').classList.toggle('hidden', !list.length);
-    $('recent').innerHTML = list.map(o => {
-      const inc = isAdv(o);
-      const title = inc ? (o.description || 'Аванс') : (o.description || o.category || 'Витрата');
-      const who = o.by && o.by !== ME ? ' · ' + esc(o.by.split('@')[0]) : '';
-      const tag = o.needsReceipt
-        ? `<button type="button" class="rc-add" data-act="photo" data-id="${esc(o.id)}">+ фото чека</button>`
-        : stTag(o);
-      const link = safeUrl(o.receipt) ? `<a class="op-link" href="${esc(safeUrl(o.receipt))}" target="_blank" rel="noopener">чек ↗</a>`
-        : (o.expense > 0 && !o.needsReceipt ? '<span class="st nr">без чека</span>' : '');
-      return `<div class="op" data-op="${esc(o.id)}">${opIcon(o)}<div class="op-main"><div class="op-title">${esc(title)}</div>
-        <div class="op-sub">${esc(dayLabel(o.date))}${who}</div><div>${tag}</div></div>
-        <div class="op-right"><div class="op-amt${inc ? ' inc' : ''}">${inc ? '+' : '−'}${uah(inc ? o.income : o.expense)}</div>${link}</div></div>`;
-    }).join('');
+    $('recent').innerHTML = list.map(o => opRow(o, 0, true)).join('');
   }
-  $('recent').onclick = ev => {
-    const b = ev.target.closest('button[data-act="photo"]'); if (!b) return;
-    const o = hist.ops.find(x => x.id === b.dataset.id); if (o) startAttach(o, b);
-  };
   $('recentAll').onclick = () => {
     Object.assign(hist, { q: '', month: '', status: '', cat: '', noReceipt: false, limit: 50 });
     $('histStatus').value = ''; $('histQ').value = ''; $('histMonth').value = ''; $('histCat').value = '';
@@ -1888,7 +2060,7 @@
     const files = [...ev.target.files].filter(isReceiptFile); ev.target.value = '';
     const o = attachOp, b = attachBtn; attachOp = attachBtn = null;
     if (!o || !files.length) return;
-    const label = b ? b.textContent : '';
+    const label = b ? b.innerHTML : '';
     const set = t => { if (b) { b.disabled = true; b.textContent = t; } };
     try {
       set('Обробка…');
@@ -1905,7 +2077,7 @@
       toast('Чек додано до витрати');
       refreshInfo();
     } catch (e) {
-      if (b) { b.disabled = false; b.textContent = label; }
+      if (b) { b.disabled = false; b.innerHTML = label; }
       toast(esc(errText(e)), { err: true });
     }
   };
@@ -1944,6 +2116,44 @@
     const cats = [...new Set(hist.ops.map(o => o.category).filter(Boolean))].sort();
     if (!cats.includes(hist.cat)) hist.cat = '';
     $('histCat').innerHTML = opt('', 'Категорія: усі', hist.cat) + cats.map(c => opt(c, c.replace(/^\d+\s*/, ''), hist.cat)).join('');
+    if (hist.noReceipt && !hist.ops.some(RC[hist.noReceipt])) hist.noReceipt = false;
+  }
+
+  const RC = { need: o => o.needsReceipt, none: o => o.expense > 0 && !o.receipt && !o.needsReceipt };
+  function drawChips() {
+    const n = k => hist.ops.filter(RC[k]).length, need = n('need'), none = n('none');
+    const chip = (k, t) => `<button type="button" data-rc="${k}" aria-pressed="${(hist.noReceipt || '') === k}">${t}</button>`;
+    $('histChips').innerHTML = chip('', 'Усі') + (need ? chip('need', `Бракує фото <b>${need}</b>`) : '') + (none ? chip('none', `Без чека <b>${none}</b>`) : '');
+    $('histChips').classList.toggle('hidden', !need && !none);
+  }
+  $('histChips').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    hist.noReceipt = b.dataset.rc || false; hist.limit = 50; renderHistory();
+    $('histChips').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+  };
+
+  const ICO_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>';
+  /** Коротка дата для рядка: «Сьогодні», «Вчора» або «19.12». */
+  const dayShort = iso => { const l = dayLabel(iso); return /^\d/.test(l) ? dmy(iso).slice(0, 5) : l; };
+  /** Один запис — і в «Останніх записах», і в «Операціях». Дії відкриваються натисканням на рядок. */
+  function opRow(o, i, recent) {
+    const inc = isAdv(o), id = esc(o.id);
+    const title = inc ? (o.description || 'Аванс').replace(/^Аванс:\s*(?=аванс)/i, '') : (o.description || o.category || 'Витрата');
+    const sub = [dayShort(o.date), inc ? 'аванс' : o.category.replace(/^\d+\s*/, '').trim(), o.vendor, recent && o.by && o.by !== ME ? o.by.split('@')[0] : ''].filter(Boolean).map(esc).join(' · ');
+    const link = safeUrl(o.receipt) ? `<a class="op-link" href="${esc(safeUrl(o.receipt))}" target="_blank" rel="noopener">чек ↗</a>`
+      : o.needsReceipt ? `<button type="button" class="op-photo" data-act="photo" data-id="${id}" aria-label="Додати фото чека: ${esc(title)}">${ICO_CAM}фото</button>`
+      : o.expense > 0 ? '<span class="st nr">без чека</span>' : '';
+    const st = `${stTag(o)}${o.over ? '<span class="st over">перевищення</span>' : ''}`;
+    const btns = [
+      inc ? '' : `<button type="button" class="chk" data-act="repeat" data-id="${id}">Повторити</button>`,
+      o.deletable && o.editable ? `<button type="button" class="chk" data-act="edit" data-id="${id}">Змінити</button>` : '',
+      o.deletable ? `<button type="button" class="chk del" data-act="cancel" data-id="${id}">Видалити</button>` : '',
+    ].join('');
+    const more = btns ? `<button type="button" class="op-more" aria-expanded="false" aria-label="Дії із записом: ${esc(title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+      <div class="op-more-box hidden"><div class="op-actions">${btns}</div></div>` : '';
+    return `<div class="op${btns ? ' can' : ''}" data-op="${id}" style="--i:${Math.min(i, 10)}">${opIcon(o)}
+      <div class="op-main"><div class="op-title">${esc(title)}</div><div class="op-sub">${sub}</div>${st ? `<div>${st}</div>` : ''}</div>
+      <div class="op-right"><div class="op-amt${inc ? ' inc' : ''}">${inc ? '+' : '−'}${uah(inc ? o.income : o.expense)}</div>${link}</div>${more}</div>`;
   }
 
   function histFiltered() {
@@ -1951,48 +2161,31 @@
       && (!hist.status || (hist.status === 'over' ? o.over : o.status === hist.status))
       && (!hist.cat || o.category === hist.cat)
       && (!hist.q || [o.description, o.vendor, o.category, o.noReceiptReason].join(' ').toLowerCase().includes(hist.q))
-      && (!hist.noReceipt || (hist.noReceipt === 'need' ? o.needsReceipt : (o.expense > 0 && !o.receipt && !o.needsReceipt))));
+      && (!hist.noReceipt || RC[hist.noReceipt](o)));
   }
 
   function renderHistory() {
+    drawChips();
     const list = histFiltered();
     const exp = list.reduce((a, o) => a + o.expense, 0), inc = list.reduce((a, o) => a + o.income, 0);
     $('histSum').textContent = list.length
       ? `${list.length} ${plural(list.length, 'операція', 'операції', 'операцій')} · витрати ${uah(exp)}${inc ? ` · аванси ${uah(inc)}` : ''}` : '';
     const shown = list.slice(0, hist.limit);
-    const dayTot = {};
-    shown.forEach(o => { dayTot[o.date] = (dayTot[o.date] || 0) + o.expense; });
-    $('ops').innerHTML = shown.length ? shown.map((o, oi) => {
-      const inc = isAdv(o);
-      const head = oi === 0 || shown[oi - 1].date !== o.date
-        ? `<div class="day">${esc(dayLabel(o.date))}<span>${dayTot[o.date] ? '−' + uah(dayTot[o.date]) : ''}</span></div>` : '';
-      const title = inc ? (o.description || 'Аванс') : (o.description || o.category || 'Витрата');
-      const sub = [inc ? 'аванс' : o.category.replace(/^\d+\s*/, ''), o.vendor].filter(Boolean).map(esc).join(' · ');
-      const link = safeUrl(o.receipt) ? `<a class="op-link" href="${esc(safeUrl(o.receipt))}" target="_blank" rel="noopener">чек ↗</a>`
-        : (o.expense > 0 && !o.needsReceipt ? '<span class="st nr">без чека</span>' : ''); // «звірити чек» каже сама кнопка «Додати фото чека»
-      const st = `${stTag(o)}${o.over ? '<span class="st over">перевищення</span>' : ''}`;
-      const btns = [
-        o.deletable && o.editable ? `<button type="button" class="chk" data-act="edit" data-id="${esc(o.id)}">Змінити</button>` : '',
-        o.deletable ? `<button type="button" class="chk del" data-act="cancel" data-id="${esc(o.id)}">Видалити</button>` : '',
-      ].join('');
-      // Фото чека просимо одразу; «Змінити» й «Видалити» — після натискання на запис.
-      const acts = o.needsReceipt ? `<div class="op-actions"><button type="button" class="chk on" data-act="photo" data-id="${esc(o.id)}">Додати фото чека</button></div>` : '';
-      const box = btns ? `<div class="op-more-box hidden"><div class="op-actions">${btns}</div></div>` : '';
-      const more = btns ? `<button type="button" class="op-more" aria-expanded="false" aria-label="Дії із записом: ${esc(title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>` : '';
-      return head + `<div class="op${btns ? ' can' : ''}" data-id="${esc(o.id)}" style="--i:${Math.min(oi, 10)}">${opIcon(o)}
-        <div class="op-main"><div class="op-title">${esc(title)}</div><div class="op-sub">${sub}</div><div>${st}</div>${acts}</div>
-        <div class="op-right"><div class="op-amt${inc ? ' inc' : ''}">${inc ? '+' : '−'}${uah(inc ? o.income : o.expense)}</div>${link}</div>${more}${box}</div>`;
-    }).join('') : `<div class="empty">${hist.ops.length ? 'Нічого не знайдено' : 'Цього року ще немає операцій'}</div>`;
+    const total = {}; // підсумок місяця — за всіма знайденими записами, а не лише показаними
+    list.forEach(o => { total[o.month] = (total[o.month] || 0) + o.expense; });
+    $('ops').innerHTML = shown.length ? shown.map((o, i) =>
+      (i === 0 || shown[i - 1].month !== o.month ? `<div class="day">${esc(o.month || 'Без дати')}<span>${total[o.month] ? '−' + uah(total[o.month]) : ''}</span></div>` : '') + opRow(o, i)
+    ).join('') : `<div class="empty">${hist.ops.length ? 'Нічого не знайдено' : 'Цього року ще немає операцій'}</div>`;
     $('histMore').classList.toggle('hidden', list.length <= hist.limit);
     $('histMore').textContent = `Показати ще (${list.length - shown.length})`;
   }
 
-  $('histQ').oninput = () => { hist.noReceipt = false; hist.q = $('histQ').value.trim().toLowerCase(); hist.limit = 50; renderHistory(); };
+  $('histQ').oninput = () => { hist.q = $('histQ').value.trim().toLowerCase(); hist.limit = 50; renderHistory(); };
   [['histMonth', 'month'], ['histStatus', 'status'], ['histCat', 'cat']].forEach(([id, k]) => {
-    $(id).onchange = () => { hist.noReceipt = false; hist[k] = $(id).value; hist.limit = 50; renderHistory(); };
+    $(id).onchange = () => { hist[k] = $(id).value; hist.limit = 50; renderHistory(); };
   });
   $('histMore').onclick = () => { hist.limit += 50; renderHistory(); };
-  $('ops').onclick = ev => {
+  $('ops').onclick = $('recent').onclick = ev => {
     const b = ev.target.closest('button[data-act]');
     if (!b) { // натиснули на сам запис — показуємо або ховаємо дії
       const row = ev.target.closest('.op.can');
@@ -2005,6 +2198,7 @@
     const o = hist.ops.find(x => x.id === b.dataset.id); if (!o) return;
     if (b.dataset.act === 'edit') openEdit(o, b.closest('.op'));
     else if (b.dataset.act === 'photo') startAttach(o, b);
+    else if (b.dataset.act === 'repeat') repeatOp(o);
     else cancelOp(o, b);
   };
 
@@ -2036,6 +2230,7 @@
       <div class="msg eMsg"></div>
       <div class="op-actions" style="margin-top:10px"><button type="button" class="chk on eSave">Зберегти</button><button type="button" class="chk eClose">Не змінювати</button></div>`;
     el.appendChild(f);
+    linkLabels(f);
     const q = s => f.querySelector(s);
     if (!adv) fillSelect(q('.eCat'), o.category);
     q('.eClose').onclick = () => { f.remove(); el.classList.remove('editing'); };
@@ -2150,25 +2345,26 @@
     document.addEventListener('pointerdown', off);
   }
 
-  /** Витрати по місяцях: минулі — стовпчики з підписом, майбутні — лише місце. */
-  function renderMonthChart(months, W) {
+  /** Витрати по місяцях — лише ті, що вже почалися. */
+  function renderMonthChart(all, W) {
+    const started = monthsStarted();
+    const months = all.slice(0, Math.max(started, all.reduce((n, m, i) => m.expense ? i + 1 : n, 0)));
     const box = $('monthChart');
     if (!months.length) { box.innerHTML = '<div class="empty">Немає даних</div>'; return; }
     const H = 190, top = 26, bottom = 22, left = 4, right = 4;
-    const ih = H - top - bottom, band = (W - left - right) / months.length, bw = Math.min(22, band * 0.6);
-    const started = monthsStarted();
+    const ih = H - top - bottom, band = (W - left - right) / months.length, bw = Math.min(44, band * 0.6);
     const max = Math.max(...months.map(m => m.expense), 1) * 1.08;
     const y = v => top + ih - (v / max) * ih;
     const showVal = band >= 34; // підпис над кожним стовпчиком, якщо вміщається
     let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Витрати по місяцях">`;
     months.forEach((m, i) => {
-      const cx = left + band * i + band / 2, future = i >= started;
-      const h = future ? 3 : m.expense ? Math.max(3, top + ih - y(m.expense)) : 2;
+      const cx = left + band * i + band / 2;
+      const h = m.expense ? Math.max(3, top + ih - y(m.expense)) : 2;
       const yy = top + ih - h, r = Math.min(4, bw / 2, h);
-      svg += `<path class="bar${future ? ' future' : m.expense ? '' : ' zero'}" data-i="${i}" style="--i:${i}" d="M${cx - bw / 2},${top + ih} V${yy + r} Q${cx - bw / 2},${yy} ${cx - bw / 2 + r},${yy} H${cx + bw / 2 - r} Q${cx + bw / 2},${yy} ${cx + bw / 2},${yy + r} V${top + ih} Z"/>`;
-      if (!future && m.expense && (showVal || i === started - 1)) svg += `<text class="val" x="${cx}" y="${yy - 5}" text-anchor="middle">${compact(m.expense)}</text>`;
+      svg += `<path class="bar${m.expense ? '' : ' zero'}" data-i="${i}" style="--i:${i}" d="M${cx - bw / 2},${top + ih} V${yy + r} Q${cx - bw / 2},${yy} ${cx - bw / 2 + r},${yy} H${cx + bw / 2 - r} Q${cx + bw / 2},${yy} ${cx + bw / 2},${yy + r} V${top + ih} Z"/>`;
+      if (m.expense && (showVal || i === started - 1)) svg += `<text class="val" x="${cx}" y="${yy - 5}" text-anchor="middle">${compact(m.expense)}</text>`;
       svg += `<text class="${i === started - 1 ? 'cur' : ''}" x="${cx}" y="${H - 6}" text-anchor="middle">${esc(SHORT[m.name] || m.name)}</text>`;
-      if (!future) svg += `<rect class="hit" data-i="${i}" x="${cx - band / 2}" y="0" width="${band}" height="${H}"/>`;
+      svg += `<rect class="hit" data-i="${i}" x="${cx - band / 2}" y="0" width="${band}" height="${H}"/>`;
     });
     svg += `<line class="axis" x1="${left}" x2="${W - right}" y1="${top + ih + .5}" y2="${top + ih + .5}"/></svg>`;
     box.innerHTML = svg;
@@ -2687,7 +2883,7 @@
     const kpis = [
       ['Бюджет', uah(plan), `${d.categories.length} ${plural(d.categories.length, 'категорія', 'категорії', 'категорій')}`],
       ['Витрачено', uah(spent), plan ? `${Math.round(spent / plan * 100)}% бюджету` : '—'],
-      bal !== null && bal < 0 ? ['До відшкодування', uah(-bal), d.balance.month, 'owed'] : ['На руках', bal === null ? '—' : uah(bal), d.balance ? d.balance.month : ''],
+      bal !== null && bal < 0 ? ['Церква поверне', uah(-bal), d.balance.month, 'owed refund'] : ['На руках', bal === null ? '—' : uah(bal), d.balance ? d.balance.month : ''],
     ].map(([k, v, sub, cls]) => `<div class="kpi ${cls || ''}"><div class="k">${k}</div><b>${v}</b><div class="sub">${esc(sub)}</div></div>`).join('')
       // «Без чека» — фільтр операцій нижче
       + `<div class="kpi kpi-link ${d.noReceipt ? 'owed' : ''}" data-of="noReceipt" role="button" tabindex="0" title="Показати витрати без чека">
@@ -2779,16 +2975,134 @@
   }
 
   // ---------- cards ----------
+  /** Прив'язати підписи до полів: тоді озвучення екрана називає поле, а дотик до підпису його відкриває. */
+  let fieldNo = 0;
+  function linkLabels(el) {
+    el.querySelectorAll('label').forEach(l => {
+      const n = l.nextElementSibling; if (!n || l.querySelector('input')) return;
+      const f = n.matches('input, textarea, select') ? n : n.matches('.amt') ? n.querySelector('input') : null;
+      if (f) { f.id = f.id || `f${++fieldNo}`; l.htmlFor = f.id; }
+    });
+    const d = el.querySelector('.dateText'); if (d) d.setAttribute('aria-label', 'Дата, дд.мм.рррр');
+  }
+
+  /** Знайомі постачальники служіння: спершу ті, у кого купують найчастіше; категорія — з останньої покупки. */
+  let vendorOps = null, vendorList = [];
+  function vendors() {
+    if (vendorOps === hist.ops) return vendorList;
+    const m = new Map();
+    hist.ops.forEach(o => { // від новіших до старіших
+      const name = String(o.vendor || '').trim(), key = name.toLowerCase();
+      if (!name || isAdv(o)) return;
+      const v = m.get(key) || { name, key, cat: '', n: 0 };
+      v.n++; if (!v.cat) v.cat = String(o.category || '').trim();
+      m.set(key, v);
+    });
+    vendorOps = hist.ops;
+    return vendorList = [...m.values()].sort((a, b) => b.n - a.n);
+  }
+  function drawVendors(card) {
+    const box = card.el.querySelector('.vends'), v = card.el.querySelector('.vendor').value.trim().toLowerCase(), all = vendors();
+    const hit = v ? all.filter(x => x.key.includes(v)).sort((a, b) => b.key.startsWith(v) - a.key.startsWith(v)) : all;
+    box.classList.toggle('hidden', !all.length); // місце під підказки стале: поля нижче не стрибають, поки людина пише
+    box.innerHTML = hit.slice(0, 3).map(x => `<button type="button" data-v="${esc(x.name)}" aria-pressed="${x.key === v}">${esc(x.name)}</button>`).join('');
+  }
+  /** Постачальник знайомий — ставимо його категорію, якщо людина ще не обрала свою. */
+  function autoCategory(card) {
+    const sel = card.el.querySelector('.category'), v = card.el.querySelector('.vendor').value.trim().toLowerCase();
+    if (card.split || card.advance || (sel.value && !card.catAuto)) return;
+    const known = vendors().find(x => x.key === v), cat = known && categories.find(c => c.name.trim() === known.cat);
+    if (!cat || sel.value === cat.name) return;
+    sel.value = cat.name; card.catAuto = true;
+    card.el.querySelector('.catHint').textContent = '· як минулого разу';
+    clearFieldErr(sel); drawCats(card);
+  }
+
+  /** Така сама витрата ще раз: лишається вписати суму й додати чек. */
+  function repeatOp(o) {
+    setTab('submit'); setPaused(false);
+    let c = cards.length === 1 && isEmpty(cards[0]) && !cards[0].advance ? cards[0] : null;
+    if (c) openCard(c); else c = addCard();
+    const q = s => c.el.querySelector(s);
+    q('.description').value = o.description || ''; q('.vendor').value = o.vendor || '';
+    fillSelect(q('.category'), o.category); c.catAuto = false;
+    q('.qrHint').textContent = `Минулого разу — ${uah(o.expense)}`;
+    drawCats(c); drawVendors(c); checkOver(); renumber(); saveDraftSoon();
+    if (cards.length > 1) c.el.scrollIntoView({ block: 'start' });
+    q('.amount').focus({ preventScroll: true });
+  }
+
+  // ---------- форма на телефоні — окремий екран: «Назад» повертає на головну, введене лишається ----------
+  let paused = false, skipPop = false, formTimer = 0;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  function setPaused(on) {
+    if (paused === on) return;
+    paused = on;
+    document.body.classList.toggle('paused', on);
+    $('resume').classList.toggle('hidden', !on);
+    if (on) {
+      const c = cards[0], q = s => c.el.querySelector(s).value.trim(), sum = amountOf(c), sign = CUR_SIGN[q('.currency')] || q('.currency') || '₴';
+      $('resumeWhat').textContent = cards.length > 1 ? `${cards.length} ${plural(cards.length, 'незавершений запис', 'незавершені записи', 'незавершених записів')}`
+        : [c.advance ? 'аванс' : q('.description') || q('.vendor') || 'незавершена витрата', sum > 0 ? uah(sum).replace('₴', sign) : ''].filter(Boolean).join(' · ');
+    }
+    renumber();
+  }
+  function leaveForm() {
+    const blank = c => isEmpty(c) && !c.advance && !['.reason', '.category', '.overReason'].some(s => c.el.querySelector(s).value.trim());
+    if (cards.every(blank)) { cards.splice(0).forEach(c => c.el.remove()); addCard(); saveDraftSoon(); }
+    else { saveDraft(); setPaused(true); }
+    clearMsg($('msg')); toTop();
+  }
+  /** Відкрита форма = один крок в історії браузера. Чекаємо кінця поточної дії: картки можуть на мить зникнути. */
+  function syncForm() {
+    clearTimeout(formTimer);
+    formTimer = setTimeout(() => {
+      if (!draftReady) return;
+      const open = document.body.classList.contains('filling'), step = !!(history.state && history.state.form);
+      if (open && !step && matchMedia('(max-width: 899px)').matches) history.pushState({ form: true }, '');
+      else if (!open && step) { skipPop = true; history.back(); }
+    });
+  }
+  window.addEventListener('popstate', () => {
+    if (skipPop) { skipPop = false; syncForm(); return; }
+    if (history.state && history.state.form) { setPaused(false); return; } // «Вперед»
+    if (!document.body.classList.contains('filling')) return;
+    if (document.body.classList.contains('tab-stats')) { setTab('submit'); syncForm(); }
+    else if (busy) syncForm();
+    else leaveForm();
+  });
+  $('resumeGo').onclick = () => { setPaused(false); toTop(); };
+  $('resumeDrop').onclick = () => {
+    const saved = cards.filter(c => !isEmpty(c)).map(serializeCard);
+    cards.splice(0).forEach(c => c.el.remove());
+    setPaused(false); addCard(); saveDraftSoon();
+    if (saved.length) toast('Незавершене прибрано', { undoText: 'Повернути', undo: () => {
+      if (cards.length === 1 && isEmpty(cards[0])) cards.splice(0)[0].el.remove();
+      restoreCards(saved); saveDraftSoon();
+    } });
+  };
+
   function addCard(files, advance, opId) {
+    setPaused(false);
     const el = $('cardTpl').content.firstElementChild.cloneNode(true);
-    const card = { el, files: [], advance: false, opId: opId || newOpId(), split: false, rate: 1, over: false };
+    const card = { el, files: [], advance: false, opId: opId || newOpId(), split: false, rate: 1, over: false,
+      start: !files && !advance && !opId && !cards.length }; // start: на телефоні видно лише кнопку камери, решта форми — після неї
+    el.classList.toggle('start', card.start);
     const prev = cards[cards.length - 1];
     el.querySelector('.date').min = limits.min;
     el.querySelector('.date').max = limits.max;
+    linkLabels(el);
     setupDate(el, prev ? prev.el.querySelector('.date').value : todayIso());
 
     el.querySelector('.remove').onclick = () => {
-      cards.splice(cards.indexOf(card), 1); el.remove(); renumber(); checkOver(); saveDraftSoon();
+      const saved = isEmpty(card) ? null : serializeCard(card);
+      cards.splice(cards.indexOf(card), 1); el.remove();
+      if (!cards.length) { addCard(); clearMsg($('msg')); toTop(); }
+      renumber(); checkOver(); saveDraftSoon();
+      if (saved) toast('Картку прибрано', { undoText: 'Повернути', undo: () => {
+        if (cards.length === 1 && isEmpty(cards[0])) cards.splice(0)[0].el.remove();
+        restoreCards([saved]); saveDraftSoon();
+      } });
     };
     const cur = el.querySelector('.currency');
     cur.innerHTML = currencies.map(c => `<option value="${esc(c)}">${CUR_SIGN[c] || esc(c)}</option>`).join('');
@@ -2797,22 +3111,25 @@
     el.querySelector('.addSplit').onclick = () => { addSplit(card); saveDraftSoon(); };
     const onEdit = ev => {
       const t = ev.target;
+      openCard(card, true);
       clearFieldErr(t);
       if (t.matches('.date')) clearFieldErr(el.querySelector('.dateText'));
       if (t.matches('.splitAmt')) clearFieldErr(el.querySelector('.splitSum'));
-      if (t.matches('.noReceipt')) { clearFieldErr(el.querySelector('.add-photo')); clearFieldErr(el.querySelector('.reason')); }
+      if (t.matches('.noReceipt')) { clearFieldErr(el.querySelector('.shoot')); clearFieldErr(el.querySelector('.reason')); }
       // Людина сама змінила дату чи суму — QR більше їх не чіпає, підказку прибираємо.
       if (ev.isTrusted && t.matches('.dateText, .date')) card.dateTouched = true;
       if (ev.isTrusted && t.matches('.amount, .currency')) el.querySelector('.qrHint').textContent = '';
       if (t.matches('.amount, .dateText, .date, .currency')) updateRate(card);
       if (t.matches('.amount, .splitAmt')) updateSplitSum(card);
-      updateDock(); checkOver(); saveDraftSoon();
+      if (t.matches('.vendor') && ev.type === 'input') { drawVendors(card); autoCategory(card); }
+      updateSubmit(); checkOver(); saveDraftSoon();
     };
     el.addEventListener('input', onEdit);
     el.addEventListener('change', onEdit);
-    el.querySelector('.file').onchange = async ev => {
-      await addFiles(card, [...ev.target.files]); ev.target.value = '';
-    };
+    el.querySelectorAll('.file, .cam').forEach(inp => inp.onchange = async ev => {
+      const files = [...ev.target.files]; ev.target.value = '';
+      if (files.length) await addFiles(card, files);
+    });
     // Чек можна перетягнути просто на картку (з робочого столу, Finder, пошти).
     ['dragenter', 'dragover'].forEach(t => el.addEventListener(t, ev => {
       if (!hasFiles(ev) || card.advance) return;
@@ -2831,18 +3148,61 @@
       fold(el.querySelector('.receipt'), !ev.target.checked);
       fold(el.querySelector('.reasonBlock'), ev.target.checked);
     };
-    el.querySelector('.category').onchange = () => showLeft(card);
+    el.querySelector('.category').onchange = () => drawCats(card);
+    el.querySelector('.cats').onclick = ev => {
+      const b = ev.target.closest('button[data-cat]'); if (!b) return;
+      const sel = el.querySelector('.category');
+      sel.value = b.dataset.cat; card.catAuto = false; el.querySelector('.catHint').textContent = '';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const now = [...el.querySelectorAll('.cats button')].find(x => x.dataset.cat === sel.value); if (now) now.focus({ preventScroll: true });
+    };
+    el.querySelector('.vends').onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const v = el.querySelector('.vendor');
+      v.value = b.dataset.v; v.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    el.querySelector('.allCats').onclick = () => { card.allCats = true; drawCats(card); };
+    // На телефоні одразу відкриваємо камеру; з мишкою — звичайний вибір файлу (там буває й PDF).
+    el.querySelector('.shoot').onclick = () => el.querySelector(matchMedia('(hover: hover) and (pointer: fine)').matches ? '.file' : '.cam').click();
+    el.querySelector('.pickFile').onclick = () => el.querySelector('.file').click();
+    el.querySelector('.pickNone').onclick = () => { openCard(card); const c = el.querySelector('.noReceipt'); c.checked = true;
+      el.querySelector('.receipt').classList.add('hidden'); el.querySelector('.reasonBlock').classList.remove('hidden'); // одразу, без розгортання: поля не мають рухатися під пальцем
+      c.dispatchEvent(new Event('change', { bubbles: true })); };
+    el.querySelector('.pickAdv').onclick = () => { openCard(card); setAdvance(card, true); saveDraftSoon(); };
+    el.querySelector('.days').onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      card.dateTouched = true;
+      const native = el.querySelector('.date'), text = el.querySelector('.dateText');
+      if (b.dataset.day) {
+        native.value = dayIso(+b.dataset.day); text.value = toUa(native.value);
+        text.dispatchEvent(new Event('change', { bubbles: true }));
+        syncDays(el);
+      } else {
+        syncDays(el, true);
+        try { native.showPicker(); } catch (e) { text.focus(); }
+      }
+    };
     el.querySelector('.segExp').onclick = () => { setAdvance(card, false); checkOver(); saveDraftSoon(); };
     el.querySelector('.segAdv').onclick = () => { setAdvance(card, true); checkOver(); saveDraftSoon(); };
     if (advance) setAdvance(card, true);
 
     cards.push(card);
     $('cards').appendChild(el);
-    fillCategories(card);
+    fillCategories(card); drawVendors(card);
     renumber();
     if (files) addFiles(card, files);
     return card;
   }
+
+  /** Розкрити форму. На телефоні решта сторінки ховається, поки людина заповнює картку. */
+  function openCard(card, stay) {
+    if (!card.start) return;
+    card.start = false;
+    card.el.classList.remove('start');
+    renumber();
+    if (!stay) { hideToast(); toTop(); }
+  }
+  const toTop = () => { if (matchMedia('(max-width: 899px)').matches) window.scrollTo({ top: 0, behavior: 'instant' }); };
 
   // ---------- дата дд.мм.рррр (вбудоване поле показує формат мови браузера) ----------
   const toUa = iso => iso ? iso.split('-').reverse().join('.') : '';
@@ -2856,9 +3216,26 @@
     return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   }
 
+  /** Дата N днів тому (0 — сьогодні); поза фінансовим роком — порожньо. */
+  function dayIso(back) {
+    const t = todayIso(); if (!t) return '';
+    const d = new Date(t + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - back);
+    const iso = d.toISOString().slice(0, 10);
+    return iso >= limits.min ? iso : '';
+  }
+  /** Позначити «Сьогодні / Вчора / Інша» за датою в полі; саме поле видно лише для іншої дати. */
+  function syncDays(el, other) {
+    const iso = parseUa(el.querySelector('.dateText').value), btns = [...el.querySelectorAll('.days button')];
+    btns.forEach(b => { if (b.dataset.day) b.disabled = !dayIso(+b.dataset.day); });
+    const hit = !other && btns.find(b => b.dataset.day && iso && dayIso(+b.dataset.day) === iso) || btns[2];
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b === hit)));
+    el.querySelector('.datebox').classList.toggle('hidden', hit !== btns[2]);
+  }
+
   function setupDate(el, iso) {
     const text = el.querySelector('.dateText'), native = el.querySelector('.date');
     native.value = iso || ''; text.value = toUa(iso);
+    syncDays(el);
     native.onchange = () => { text.value = toUa(native.value); };
     text.oninput = ev => {
       // Автоматично ставимо крапки: 13102026 → 13.10.2026
@@ -2917,7 +3294,7 @@
     const row = document.createElement('div');
     row.className = 'split-row';
     row.innerHTML = '<select class="splitCat" aria-label="Категорія частини"></select>' +
-      '<input type="number" class="splitAmt" inputmode="decimal" step="0.01" min="0.01" placeholder="Сума">' +
+      '<input type="number" class="splitAmt" inputmode="decimal" step="0.01" min="0.01" placeholder="Сума" aria-label="Сума частини">' +
       '<button type="button" class="x2" aria-label="Прибрати частину">×</button>';
     fillSelect(row.querySelector('.splitCat'), cat || '');
     if (amount) row.querySelector('.splitAmt').value = amount;
@@ -2977,29 +3354,35 @@
 
   function renumber() {
     cards.forEach((c, i) => {
-      const kind = c.advance ? 'Аванс' : 'Витрата';
-      c.el.querySelector('.title').textContent = cards.length > 1 ? `${i + 1}. ${kind}` : kind;
-      c.el.querySelector('.remove').classList.toggle('hidden', cards.length < 2);
+      c.el.querySelector('.title').textContent = cards.length > 1 ? `${i + 1}. ${c.advance ? 'Аванс' : 'Витрата'}` : c.advance ? 'Новий аванс' : 'Нова витрата';
+      const rm = c.el.querySelector('.remove');
+      rm.textContent = cards.length > 1 ? 'Прибрати' : 'Скасувати';
+      rm.classList.toggle('hidden', cards.length < 2 && c.start);
     });
-    updateSubmit();
+    document.body.classList.toggle('filling', !paused && cards.some(c => !c.start));
+    updateSubmit(); syncForm();
   }
 
   function updateSubmit() {
     const b = $('submitAll');
     b.disabled = busy || !categories.length || !cards.length;
     updateDock();
-    if (!busy) b.textContent = cards.length > 1 ? `Надіслати все (${cards.length})` : 'Надіслати';
+    if (!busy) {
+      const one = cards.length === 1 ? cards[0] : null, sum = one ? amountOf(one) : 0, cur = one && one.el.querySelector('.currency').value;
+      b.textContent = cards.length > 1 ? `Надіслати все (${cards.length})`
+        : sum > 0 ? `Надіслати ${uah(sum).replace('₴', CUR_SIGN[cur] || cur || '₴')}` : 'Надіслати';
+    }
   }
   /** На телефоні «Надіслати» сховано, поки форма порожня: викликати після кожної зміни картки (текст, фото). */
   function updateDock() {
-    document.body.classList.toggle('nothing-to-send', !busy && cards.every(c => isEmpty(c) && !c.advance));
+    document.body.classList.toggle('nothing-to-send', !busy && (paused || cards.every(c => isEmpty(c) && !c.advance)));
     clearTimeout(sendCheck);
     sendCheck = setTimeout(checkSendVisible, 3000);
   }
   /** Запобіжник: картку заповнено, а «Надіслати» на екрані немає — людина не може подати витрату. */
   let sendCheck = 0;
   function checkSendVisible() {
-    if (busy || !canTakeReceipts() || cards.every(isEmpty)) return;
+    if (busy || paused || !canTakeReceipts() || cards.every(isEmpty)) return;
     const b = $('submitAll');
     if (!b.getClientRects().length || getComputedStyle(b).visibility === 'hidden') reportIssue('hidden-send');
   }
@@ -3092,7 +3475,7 @@
   async function restoreDraft() {
     let d = null;
     try { d = await draftStore('readonly', s => s.get(ME)); } catch (e) {}
-    draftReady = true;
+    draftReady = true; syncForm();
     if (!d || !d.cards || !d.cards.length || d.ministryId !== $('ministry').value || cards.some(c => !isEmpty(c))) return;
     cards.splice(0).forEach(c => c.el.remove());
     restoreCards(d.cards);
@@ -3105,7 +3488,7 @@
       const c = addCard(null, s.advance, s.opId);
       const q = sel => c.el.querySelector(sel);
       setupDate(c.el, parseUa(s.date) || '');
-      q('.dateText').value = s.date || '';
+      q('.dateText').value = s.date || ''; syncDays(c.el);
       q('.amount').value = s.amount || '';
       if ([...q('.currency').options].some(o => o.value === s.currency)) q('.currency').value = s.currency;
       fillSelect(q('.category'), s.category);
@@ -3119,13 +3502,16 @@
       }
       c.files = s.files || [];
       preUpload(c, c.files);
-      renderPhotos(c); showLeft(c); updateRate(c); updateSplitSum(c);
+      renderPhotos(c); drawCats(c); drawVendors(c); updateRate(c); updateSplitSum(c);
     });
     renumber(); checkOver();
   }
 
   // ---------- photos ----------
   async function addFiles(card, files) {
+    setPaused(false);
+    openCard(card);
+    card.el.classList.add('has-files');
     const lbl = card.el.querySelector('.addText');
     if (lbl) lbl.textContent = 'Обробка фото…';
     const added = [];
@@ -3249,12 +3635,12 @@
       }
       if (r.date && !card.dateTouched && (!limits.min || (r.date >= limits.min && r.date <= limits.max))) {
         const text = q('.dateText');
-        if (parseUa(text.value) !== r.date) { text.value = toUa(r.date); q('.date').value = r.date; done.push('дату'); flash(text); }
+        if (parseUa(text.value) !== r.date) { text.value = toUa(r.date); q('.date').value = r.date; syncDays(card.el); done.push('дату'); flash(text); }
       }
       if (done.length) {
         q('.qrHint').textContent = `${done.join(' й ').replace(/^./, c => c.toUpperCase())} взято з QR-коду чека — перевірте.`;
         clearFieldErr(amt); clearFieldErr(q('.dateText'));
-        updateRate(card); updateSplitSum(card); showLeft(card); checkOver(); saveDraftSoon();
+        updateRate(card); updateSplitSum(card); drawCats(card); checkOver(); updateSubmit(); saveDraftSoon();
       }
       return;
     }
@@ -3351,8 +3737,9 @@
       }
       box.insertBefore(t, add);
     });
-    add.querySelector('.addText').textContent = card.files.length ? 'Ще фото' : 'Фото чека';
-    if (card.files.length) clearFieldErr(add);
+    add.querySelector('.addText').textContent = 'Ще фото';
+    card.el.classList.toggle('has-files', !!card.files.length);
+    if (card.files.length) clearFieldErr(card.el.querySelector('.shoot'));
     markQr(card);
     updateDock();
   }
@@ -3397,8 +3784,8 @@
   // Текст помилки (з перевірки на сторінці чи з сервера) → поле картки, до якого вона стосується.
   const FIELD_OF = [[/перевищ/i, '.overReason'], [/частин/i, '.splitSum'], [/дат/i, '.dateText'], [/сум/i, '.amount'],
     [/категор/i, '.category'], [/опиш|що це/i, '.description'], [/постачальник/i, '.vendor'],
-    [/чека немає|поясніть чому/i, '.reason'], [/фото|чек/i, '.add-photo']];
-  const errAnchor = f => f.closest('.datebox, .amt, .photos') || f;
+    [/чека немає|поясніть чому/i, '.reason'], [/фото|чек/i, '.shoot']];
+  const errAnchor = f => f.closest('.datebox, .amt, .receipt, .catBox') || f;
   function clearFieldErr(f) {
     if (!f || !f.classList.contains('invalid')) return;
     f.classList.remove('invalid');
@@ -3428,7 +3815,7 @@
       if (!q('.description').value.trim()) errs.push(['.description', 'Опишіть, що це і для чого.']);
       if (!q('.vendor').value.trim()) errs.push(['.vendor', 'Вкажіть постачальника.']);
       if (q('.noReceipt').checked) { if (!q('.reason').value.trim()) errs.push(['.reason', 'Поясніть, чому немає чека.']); }
-      else if (!card.files.length) errs.push(['.add-photo', 'Додайте фото чека або позначте «Чека немає».']);
+      else if (!card.files.length) errs.push(['.shoot', 'Додайте фото чека або позначте «Чека немає».']);
       if (card.over && !q('.overReason').value.trim()) errs.push(['.overReason', 'Поясніть, чому перевищено бюджет.']);
     }
     errs.forEach(([sel, t]) => fieldErr(card, sel, t));
@@ -3544,7 +3931,8 @@
     busy = false;
     if (failed) {
       showMsg($('msg'), 'err', `Записано: ${ok}. Не вдалося: ${failed} — виправте позначені картки й натисніть «Надіслати» ще раз.`);
-      const bad = document.querySelector('#cards .invalid') || (cards[0] && cards[0].el);
+      let bad = document.querySelector('#cards .invalid') || (cards[0] && cards[0].el);
+      if (bad && !bad.getClientRects().length) bad = errAnchor(bad); // категорія: сам <select> прихований за плитками
       if (bad) {
         bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
         move(bad, [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 260, { delay: 250 });
@@ -3552,10 +3940,8 @@
     } else if (last) {
       const urls = (last.receiptUrls || []).map(safeUrl).filter(Boolean);
       const links = urls.map((u, j) => `<a href="${esc(u)}" target="_blank" rel="noopener">чек${urls.length > 1 ? ' ' + (j + 1) : ''}</a>`).join(', ');
-      toast(ok > 1 ? `Записано ${ok} у звіт`
-        : `${last.advance ? 'Аванс записано' : 'Записано'} · ${esc(last.month)}${links ? ' · ' + links : ''}`,
-        { undo: () => undoSubmit(sent, ministryId) });
-      addCard();
+      toast(ok > 1 ? `Записано ${ok} у звіт` : slip(sent[0].saved, last, links), { slip: ok === 1, undo: () => undoSubmit(sent, ministryId) });
+      addCard(); toTop();
     }
     renumber();
     saveDraft(); // у чернетці лишаються тільки ненадіслані картки
@@ -3564,6 +3950,15 @@
       refreshInfo().then(() => showNewRows(ids));
     }
   };
+
+  /** Квитанція після подання: сума, категорія і скільки в ній лишилося. Категорії тут ще до цього запису. */
+  function slip(x, r, links) {
+    const sum = parseNum(x.amount), cat = !x.advance && !x.split && categories.find(c => c.name === x.category);
+    const left = cat && x.currency === 'UAH' ? cat.left - sum : null;
+    const name = x.advance ? 'Аванс' : x.split ? `${x.splits.length} ${plural(x.splits.length, 'категорія', 'категорії', 'категорій')}` : x.category.replace(/^\d+\s*/, '').trim();
+    return `<small>Записано · ${esc(r.month)}${links ? ' · ' + links : ''}</small><b>${esc(uah(sum).replace('₴', CUR_SIGN[x.currency] || x.currency || '₴'))}</b>
+      <em>${esc(name)}${left === null ? '' : ` · ${left < 0 ? 'перевищено на' : 'лишилося'} ${uah(Math.abs(left))}`}</em>`;
+  }
 
   /** Щойно подані записи м'яко розсувають список «Останніх записів». Нічого не літає й сторінка не прокручується. */
   function showNewRows(ids) {
@@ -3624,8 +4019,8 @@
   function toast(html, opt = {}) {
     const t = $('toast');
     clearTimeout(toastTimer);
-    t.innerHTML = `<span>${html}</span>` + (opt.undo ? '<button type="button" class="t-undo">Скасувати</button>' : '');
-    t.classList.toggle('err', !!opt.err);
+    t.innerHTML = `<span>${html}</span>` + (opt.undo ? `<button type="button" class="t-undo">${opt.undoText || 'Скасувати'}</button>` : '');
+    t.classList.toggle('err', !!opt.err); t.classList.toggle('slip', !!opt.slip);
     if (opt.undo) t.querySelector('.t-undo').onclick = () => { hideToast(); opt.undo(); };
     t.classList.add('show');
     toastTimer = setTimeout(hideToast, opt.ms || (opt.undo ? 7000 : opt.err ? 6000 : 3500));

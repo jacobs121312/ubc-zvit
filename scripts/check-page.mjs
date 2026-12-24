@@ -114,12 +114,24 @@ async function check(cdp, base, view) {
     await until(`!!document.querySelector('#cards .category option[value^="3401"]')`, 'форма не завантажилася');
     if (!(await js(`!!document.querySelector('#cards .dateText').value`))) throw new Error('дата не підставилася');
 
+    if (view.mobile) { // перший екран: камера й «Без чека» видно без прокручування, далі відкривається форма
+      if (!(await point('#cards .shoot'))) throw new Error('кнопку «Сфотографувати чек» не видно на першому екрані');
+      await press('#cards .pickNone', 'кнопка «Без чека»', false);
+    }
     await type('#cards .amount', '123,45', 'поле «Сума»');
-    await js(`(() => { const s = document.querySelector('#cards .category'); s.value = ${JSON.stringify(CAT)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await press('#cards .cats button', 'плитка категорії');
     await type('#cards .description', 'перевірка сторінки', 'поле «Що це»');
     await type('#cards .vendor', 'Тест', 'поле «Постачальник»');
-    await js(`document.querySelector('#cards .noReceipt').click()`);
+    if (!view.mobile) await js(`document.querySelector('#cards .noReceipt').click()`);
     await type('#cards .reason', 'автоматична перевірка', 'поле «Чому немає чека»');
+    if (view.mobile) { // «Назад» веде на головну, а введене лишається
+      step = 'кнопка «Назад»';
+      await until(`history.state && history.state.form`, 'форма не стала окремим кроком в історії');
+      await js(`history.back()`);
+      await until(`document.querySelector('#resume').getClientRects().length > 0`, '«Назад» не повернуло на головну');
+      await press('#resumeGo', 'кнопка «Продовжити»', false);
+      await until(`document.querySelector('#cards .amount').getClientRects().length > 0 && !!document.querySelector('#cards .amount').value`, 'введене зникло після «Назад»');
+    }
     await press('#submitAll', 'кнопка «Надіслати»', !view.mobile); // на телефоні вона має бути на екрані без прокручування
     await until(`document.querySelector('#toast').classList.contains('show')`, 'немає повідомлення «Записано»');
 
@@ -127,6 +139,7 @@ async function check(cdp, base, view) {
     const card = sent[0] && sent[0].args[1][0];
     if (sent.length !== 1 || !card || String(card.amount).replace(',', '.') !== '123.45' || card.category !== CAT || card.vendor !== 'Тест') throw new Error('на сервер пішло не те: ' + JSON.stringify(sent));
     if (!(await js(`document.querySelectorAll('#cards .card, #cards > *').length > 0 && !document.querySelector('#cards .amount').value`))) throw new Error('після подання форма не очистилася');
+    if (view.mobile && !(await point('#cards .shoot'))) throw new Error('після подання не видно кнопку камери');
     await until(`!document.querySelector('.folding')`, 'анімація не завершилася');
     const bug = calls.find(c => c.fn === 'reportClient');
     if (bug) problems.push('сторінка сповістила про збій: ' + JSON.stringify(bug.args));
