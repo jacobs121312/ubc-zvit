@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-KLXwV5RR2iTRHx+4+CYrQM2Rf30lT+IcKm284At2pTU=' 'sha256-8S0DEio3ofMtaBg8wxhmGmmep4vuZxMEaz+Px2BEhZ4='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-KLXwV5RR2iTRHx+4+CYrQM2Rf30lT+IcKm284At2pTU=' 'sha256-crWj6WohacjMHBUjAjO2gfXEqufyx4UmUKKCA/V7cRE='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Звіт по витратах · УБЦ</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
@@ -502,13 +502,6 @@
     @media (prefers-reduced-motion: reduce) { .thumb.scan::after, .thumb .qrbox.new { animation: none; } }
     /* Блок, що згортається: для логіки він уже .hidden, на екрані ще зникає */
     .hidden.folding { display: block !important; }
-    /* Чек, який після подання летить в «Останні записи» */
-    .fly { position: fixed; z-index: 65; pointer-events: none; overflow: hidden; background: #fffdf6; color: #2a2a2c; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
-    .fly img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .fly-slip { position: absolute; left: 0; right: 0; top: 0; padding: 16px 14px; display: grid; gap: 9px; font-size: 13px; }
-    .fly-slip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fly-slip i { height: 4px; border-radius: 2px; background: #cfcabb; }
-    .fly-slip b:last-child { text-align: right; font-size: 15px; }
     .is-split .category, .is-split .left { display: none; }
     .split-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
     .split-row select { flex: 1.7; min-width: 0; }
@@ -570,7 +563,7 @@
       --border: #e6e6e3; --border-strong: #d2d2cd;
       --text: #111113; --muted: #6b6b71; --faint: #8e8e94;
       --accent: #2c64c9; --primary: #111113; --primary-text: #ffffff; --shadow: none;
-      --ok: #1f8a57; --ok-bg: #e6f4ec; --err: #c7362b; --err-bg: #fbe9e7;
+      --toast: #111113; --ok: #1f8a57; --ok-bg: #e6f4ec; --err: #c7362b; --err-bg: #fbe9e7;
       --warn: #b7791f; --warn-bg: #fbf1df; --info: #2c64c9; --info-bg: #e8effb;
       --c1: #2c64c9; --c1t: #e8effb; --c2: #1f8a57; --c2t: #e6f4ec; --c3: #d86a2b; --c3t: #fcece2;
       --c4: #c23d68; --c4t: #f9e7ee; --c5: #2a8c96; --c5t: #e3f3f4; --c6: #6b5d4f; --c6t: #efebe6;
@@ -582,7 +575,7 @@
         --border: #26262a; --border-strong: #38383d;
         --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b;
         --accent: #6f9cf0; --primary: #f5f5f7; --primary-text: #000000;
-        --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
+        --toast: #2c2c31; --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
         --warn: #f0b24a; --warn-bg: rgba(240, 178, 74, .13); --info: #6f9cf0; --info-bg: rgba(111, 156, 240, .14);
         --c1: #6f9cf0; --c1t: rgba(111, 156, 240, .15); --c2: #3ccf87; --c2t: rgba(60, 207, 135, .14);
         --c3: #f08a4b; --c3t: rgba(240, 138, 75, .15); --c4: #f0709a; --c4t: rgba(240, 112, 154, .15);
@@ -594,7 +587,7 @@
       --border: #26262a; --border-strong: #38383d;
       --text: #f5f5f7; --muted: #8e8e93; --faint: #75757b;
       --accent: #6f9cf0; --primary: #f5f5f7; --primary-text: #000000;
-      --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
+      --toast: #2c2c31; --ok: #3ccf87; --ok-bg: rgba(60, 207, 135, .13); --err: #ff6b5e; --err-bg: rgba(255, 107, 94, .13);
       --warn: #f0b24a; --warn-bg: rgba(240, 178, 74, .13); --info: #6f9cf0; --info-bg: rgba(111, 156, 240, .14);
       --c1: #6f9cf0; --c1t: rgba(111, 156, 240, .15); --c2: #3ccf87; --c2t: rgba(60, 207, 135, .14);
       --c3: #f08a4b; --c3t: rgba(240, 138, 75, .15); --c4: #f0709a; --c4t: rgba(240, 112, 154, .15);
@@ -896,13 +889,14 @@
     /* Повідомлення внизу (замість зеленого блоку) */
     .toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 20px);
       display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); width: max-content; padding: 12px 14px 12px 16px;
-      border-radius: 16px; background: var(--text); color: var(--bg); font-size: 14.5px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      border-radius: 16px; background: var(--toast); color: #fff; font-size: 14.5px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
       opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
     body:not(.tab-stats) .toast { bottom: calc(170px + env(safe-area-inset-bottom)); } /* над кнопкою «Надіслати» */
+    @media (max-width: 899px) { body.nothing-to-send:not(.tab-stats) .toast { bottom: calc(84px + env(safe-area-inset-bottom)); } } /* кнопку сховано — одразу над вкладками */
     .toast a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
     .toast .t-undo { width: auto; margin: 0 0 0 4px; padding: 6px 12px; border: 0; border-radius: 10px; box-shadow: none;
-      background: color-mix(in srgb, var(--bg) 18%, transparent); color: inherit; font-size: 14px; font-weight: 600; }
+      background: rgba(255, 255, 255, .16); color: inherit; font-size: 14px; font-weight: 600; }
     @media (min-width: 900px) { .toast, body:not(.tab-stats) .toast { bottom: 28px; left: calc(50% + var(--side, 0px) / 2); } }
 
     /* Шапка на телефоні: ініціали з меню */
@@ -1117,7 +1111,7 @@
     <div id="admDetail" class="hidden"></div>
   </div>
 </main>
-<div class="ver" id="ver">версія 23.12.2026 · 00:46</div>
+<div class="ver" id="ver">версія 25.12.2026 · 01:17</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -2091,7 +2085,7 @@
   window.addEventListener('afterprint', () => { if (hist.limit === Infinity) { hist.limit = 50; renderHistory(); } });
 
   // Перезапуск анімацій аналітики (при відкритті вкладки й після оновлення даних).
-  const EASE_OUT = 'cubic-bezier(.2, .8, .2, 1)', EASE_IO = 'cubic-bezier(.5, 0, .2, 1)';
+  const EASE_OUT = 'cubic-bezier(.2, .8, .2, 1)';
   /** Коротка анімація елемента. Вимкнено в системі або не підтримується — нічого не робить. Помилки не кидає. */
   function move(el, frames, ms, opt = {}) {
     if (!el || !el.animate || reduceMotion()) return Promise.resolve();
@@ -3499,13 +3493,10 @@
 
     let ok = 0, last = null;
     const sent = []; // для «Скасувати»: id записів і копія картки
-    let flight = null; // звідки полетить чек (перша записана картка)
     const done = (card, r) => {
       if (r.error) { failed++; showCardErr(card, r.error); return; }
       ok++; last = r;
       sent.push({ ids: r.ids || [r.id], saved: serializeCard(card) });
-      flight = flight || { from: card.el.getBoundingClientRect(), id: (r.ids || [r.id])[0], photo: (card.files[0] || {}).preview,
-        title: card.advance ? 'Аванс' : card.el.querySelector('.vendor').value, sum: `${card.el.querySelector('.amount').value} ${CUR_SIGN[card.el.querySelector('.currency').value] || ''}` };
       cards.splice(cards.indexOf(card), 1);
       card.el.remove();
     };
@@ -3569,54 +3560,16 @@
     renumber();
     saveDraft(); // у чернетці лишаються тільки ненадіслані картки
     if (ok) { // баланс і аналітика — у фоні, не затримуючи повідомлення
-      const fresh = refreshInfo();
-      if (!failed && flight) flyReceipt(flight, fresh).catch(e => console.warn('Анімація:', e));
+      const ids = new Set(sent.flatMap(q => q.ids));
+      refreshInfo().then(() => showNewRows(ids));
     }
   };
 
-  /** Чек «іде у звіт»: картка стає чеком і лягає в новий рядок «Останніх записів». Лише після відповіді сервера. */
-  async function flyReceipt(f, fresh) {
-    if (reduceMotion() || !document.body.animate) return;
-    const vh = innerHeight, w = 132, h = 176, r = f.from;
-    const top = Math.max(0, r.top), bottom = Math.min(vh, r.bottom);
-    if (bottom - top < 80) return; // картка була поза екраном — нема звідки летіти
-    const g = document.createElement('div'); g.className = 'fly'; g.setAttribute('aria-hidden', 'true');
-    if (f.photo) { const img = document.createElement('img'); img.src = f.photo; g.appendChild(img); }
-    else g.innerHTML = `<div class="fly-slip"><b>${esc(f.title || 'Витрата')}</b><i></i><i style="width:62%"></i><i></i><b>${esc(f.sum)}</b></div>`;
-    const x = r.left + (r.width - w) / 2, y = Math.max(16, Math.min(vh - h - 150, (top + bottom - h) / 2));
-    Object.assign(g.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '6px' });
-    document.body.appendChild(g);
-    let row = null;
-    try {
-      await move(g, [{ left: r.left + 'px', top: top + 'px', width: r.width + 'px', height: bottom - top + 'px', borderRadius: '18px', opacity: 0 }, { opacity: 1, offset: .25 },
-        { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '6px', opacity: 1 }], 300, { easing: EASE_IO });
-      await Promise.race([fresh, new Promise(res => setTimeout(res, 1500))]);
-      row = [...$('recent').children].find(el => el.dataset.op === f.id) || null;
-      let to = $('toast').getBoundingClientRect(), dy = 0; // запису ще немає в останніх (давня дата, слабкий звʼязок) — чек летить у повідомлення «Записано»
-      if (row && row.getClientRects().length) {
-        const t = row.firstElementChild.getBoundingClientRect(), floor = vh - (innerWidth < 900 ? 250 : 110);
-        const need = t.bottom > floor ? t.bottom - floor : t.top < 70 ? t.top - 70 : 0;
-        const y0 = scrollY, y1 = Math.max(0, Math.min(document.documentElement.scrollHeight - vh, y0 + need));
-        const end = t.top - (y1 - y0);
-        if (Math.abs(need) <= vh * .7 && end > 0 && end < vh - 100) { dy = y1 - y0; to = { left: t.left, top: end, width: t.width, height: t.height }; }
-        else row = null;
-      } else row = null;
-      if (dy) window.scrollBy({ top: dy, behavior: 'smooth' });
-      if (row) {
-        [...row.children].forEach(c => { c.style.opacity = 0; });
-        move(row, [{ height: 0, paddingTop: 0, paddingBottom: 0, overflow: 'hidden' }, { height: row.offsetHeight + 'px', overflow: 'hidden' }], 300);
-      }
-      const tx = to.left + to.width / 2 - (x + w / 2), ty = to.top + to.height / 2 - (y + h / 2);
-      await move(g, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(${tx}px, ${ty}px) scale(.2)`, opacity: row ? 1 : 0 }], 430, { easing: EASE_IO, fill: 'forwards' });
-      if (row) {
-        [...row.children].forEach(c => { c.style.opacity = ''; move(c, [{ opacity: 0 }, { opacity: 1 }], 200); });
-        move(row.firstElementChild, [{ transform: 'scale(1.14)' }, { transform: 'none' }], 260);
-        await move(g, [{ opacity: 1 }, { opacity: 0 }], 160, { fill: 'forwards' });
-      }
-    } finally {
-      g.remove();
-      if (row) [...row.children].forEach(c => { c.style.opacity = ''; });
-    }
+  /** Щойно подані записи м'яко розсувають список «Останніх записів». Нічого не літає й сторінка не прокручується. */
+  function showNewRows(ids) {
+    [...$('recent').children].filter(row => ids.has(row.dataset.op)).forEach(row => {
+      move(row, [{ height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0, overflow: 'hidden' }, { height: row.offsetHeight + 'px', opacity: 1, overflow: 'hidden' }], 320);
+    });
   }
 
   /** Фото → одноразові сесії завантаження Google Диска → браузер надсилає файли напряму. */
