@@ -27,6 +27,7 @@ export async function syncSettings(env) {
   const iName = col(/^(назва|служіння)/), iFolder = col(/папк/), iMails = col(/пошт|мейл|e-?mail/), iResp = col(/відповідальн/);
   if (iName < 0 || iFolder < 0 || iMails < 0) throw new Error('У таблиці служінь потрібні колонки «Назва», «Посилання на папку» і «Пошти».');
   const seen = new Set(), st = [env.DB.prepare('DELETE FROM ministry_emails'), env.DB.prepare('UPDATE ministries SET active = 0')];
+  let mails = 0;
   rows.slice(1).forEach((row, i) => {
     const id = parseFolderId(row[iFolder]), name = String(row[iName] || '').trim();
     if (!id || !name || seen.has(id)) return;
@@ -35,8 +36,16 @@ export async function syncSettings(env) {
     st.push(env.DB.prepare(`INSERT INTO ministries (id, name, responsible, emails, sort, active) VALUES (?, ?, ?, ?, ?, 1)
       ON CONFLICT (id) DO UPDATE SET name = excluded.name, responsible = excluded.responsible, emails = excluded.emails,
       sort = excluded.sort, active = 1`).bind(id, name, iResp >= 0 ? String(row[iResp] || '').trim() : '', emails, i));
-    for (const e of new Set(splitEmails(emails))) st.push(env.DB.prepare('INSERT OR IGNORE INTO ministry_emails (ministry_id, email) VALUES (?, ?)').bind(id, e));
+    for (const e of new Set(splitEmails(emails))) mails++, st.push(env.DB.prepare('INSERT OR IGNORE INTO ministry_emails (ministry_id, email) VALUES (?, ?)').bind(id, e));
   });
+  // Таблицю випадково очистили чи зламали — не вимикаємо всіх, а лишаємо доступи як були.
+  const active = (await env.DB.prepare('SELECT COUNT(*) AS n FROM ministries WHERE active = 1').first()).n;
+  if (active && (!mails || (active > 5 && seen.size < active / 2))) {
+    const m = `Таблицю служінь не застосовано: у ній ${seen.size} служінь і ${mails} пошт, а зараз працює ${active}. Доступи лишилися як були.`;
+    const said = await env.DB.prepare("SELECT 1 FROM stat_errors WHERE fn = 'syncSettings' AND m = ? AND at > ? LIMIT 1").bind(m, Date.now() - 864e5).first();
+    if (!said) await env.DB.prepare("INSERT INTO stat_errors (at, fn, m) VALUES (?, 'syncSettings', ?)").bind(Date.now(), m).run(); // видно в адмінці
+    throw new Error(m);
+  }
   await env.DB.batch(st);
   return { count: seen.size };
 }

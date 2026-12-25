@@ -28,7 +28,10 @@ const server = createServer((req, res) => {
 const CAT = '3401 Події/заходи ';
 const OLD = { id: 'old1', month: 'Жовтень', date: '2026-10-05', income: 0, expense: 777, category: CAT.trim(), description: 'Стара витрата', vendor: 'Епіцентр',
   receipt: '', noReceiptReason: '', needsReceipt: true, status: 'submitted', by: 'test@ubchurch.lviv.ua', over: false, deletable: false, editable: false };
-function answer(fn) {
+const TWO = [{ id: 'm1', name: 'Перше служіння' }, { id: 'm2', name: 'Друге служіння' }];
+function answer(fn, args = [], two) {
+  if (two && fn === 'getInitData') return { ...answer(fn), ministries: TWO };
+  if (two && fn === 'getCategories' && args[0] === 'm2') return { categories: [{ name: '9999 Друга', plan: 10, spent: 0, left: 10 }], balance: { amount: 2, month: 'Жовтень' }, months: [], ops: [] };
   switch (fn) {
     case 'getInitData': return { email: 'test@ubchurch.lviv.ua', isAdmin: false, ministries: [{ id: 'm1', name: 'Тестове служіння' }], order: null,
       minDate: '2020-10-01', maxDate: '2099-09-30', currencies: ['UAH', 'USD', 'EUR'], editWindowH: 24 };
@@ -70,8 +73,10 @@ async function check(cdp, base, view) {
     let body = {};
     try { body = JSON.parse(request.postData || '{}'); } catch (e) {}
     calls.push(body);
-    send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Content-Type', value: 'application/json' }],
-      body: Buffer.from(JSON.stringify({ ok: true, result: answer(body.fn) })).toString('base64') }).catch(() => {});
+    // друге служіння відповідає швидше за перше, подання триває секунду — щоб побачити перегони
+    const wait = !view.two ? 0 : body.fn === 'submitExpenses' ? 1000 : body.fn === 'getCategories' && body.args[0] === 'm1' ? 500 : 0;
+    setTimeout(() => send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Content-Type', value: 'application/json' }],
+      body: Buffer.from(JSON.stringify({ ok: true, result: answer(body.fn, body.args, view.two) })).toString('base64') }).catch(() => {}), wait);
   });
   const js = async expression => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -116,6 +121,20 @@ async function check(cdp, base, view) {
     await until(`!!document.querySelector('#cards .category option[value^="3401"]')`, 'форма не завантажилася');
     if (!(await js(`!!document.querySelector('#cards .dateText').value`))) throw new Error('дата не підставилася');
 
+    if (view.two) {
+      const J = x => js(`(async () => { const $ = q => document.querySelector(q), z = ms => new Promise(r => setTimeout(r, ms)), set = (q, v) => { const e = $('#cards ' + q); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }; ${x} })()`);
+      step = 'перемикання служінь';
+      if (await J(`refreshInfo(); await z(50); document.querySelectorAll('#ministryPills button')[1].click(); await z(900); return categories[0].name + readCache().categories[0].name`) !== '9999 Друга9999 Друга') throw new Error('під назвою другого служіння — дані першого');
+      step = 'чернетка іншого служіння';
+      await J(`set('.description', 'Чернетка другого'); set('.amount', '9'); await z(900); localStorage.removeItem('ministry')`); // «Вийти» забуває служіння
+      await send('Page.navigate', { url: base + '?2' }); await sleep(300);
+      await until(`document.querySelector('#cards .description').value === 'Чернетка другого' && document.querySelector('#ministry').value === 'm2'`, 'чернетка іншого служіння не відновилася');
+      step = 'зміни під час надсилання';
+      const r = await J(`set('.vendor', 'х'); $('#cards .cats button').click(); $('#cards .noReceipt').click(); set('.reason', 'р'); $('#submitAll').click(); await z(400);
+        const during = busy && $('#cards').inert; await z(1200); return [during, busy, $('#cards').inert, $('#cards .description').value].join()`);
+      if (r !== 'true,false,false,') throw new Error('картку можна змінити під час надсилання: ' + r);
+      return;
+    }
     if (view.mobile) { // перший екран: камера й «Без чека» видно без прокручування, далі відкривається форма
       if (!(await point('#cards .shoot'))) throw new Error('кнопку «Сфотографувати чек» не видно на першому екрані');
       await press('#cards .pickNone', 'кнопка «Без чека»', false);
@@ -194,7 +213,8 @@ try {
   const cdp = await connect(url);
   const base = `http://localhost:${server.address().port}/`;
   const views = [{ name: 'телефон 375×812', w: 375, h: 812, mobile: true }, { name: 'малий телефон 320×568', w: 320, h: 568, mobile: true },
-    { name: 'планшет 768×1024', w: 768, h: 1024, mobile: true }, { name: 'компʼютер 1280×800', w: 1280, h: 800 }];
+    { name: 'планшет 768×1024', w: 768, h: 1024, mobile: true }, { name: 'компʼютер 1280×800', w: 1280, h: 800 },
+    { name: 'два служіння', w: 375, h: 812, mobile: true, two: true }];
   ok = (await Promise.all(views.map(v => check(cdp, base, v)))).every(Boolean);
 } catch (e) { console.error('✗ ' + e.message); }
 const gone = new Promise(r => chrome.on('exit', r));

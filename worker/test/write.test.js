@@ -280,3 +280,60 @@ describe('запрошення', () => {
     delete env.MAILER_URL; delete env.MAILER_KEY;
   });
 });
+
+describe('знахідки перевірки коду', () => {
+  const submit = async o => (await api(L, 'submitExpenses', 'm1', [card(o)])).result.results[0];
+  const op = id => env.DB.prepare('SELECT * FROM ops WHERE id = ?').bind(id).first();
+
+  it('зміна суми валютної витрати прибирає старий перерахунок, інші зміни — ні', async () => {
+    await withGoogle();
+    const { id } = await submit({ amount: 10, currency: 'USD' });
+    expect((await api(L, 'editOperation', 'm1', id, { description: 'інший опис' })).ok).toBe(true);
+    expect((await op(id)).orig).toContain('USD');
+    expect((await api(L, 'editOperation', 'm1', id, { amount: 830 })).ok).toBe(true);
+    const o = await op(id);
+    expect(o).toMatchObject({ amount: 830, orig: null });
+    expect(o.note).toContain('10 USD × 41.5');
+  });
+
+  it('сума знову в межах бюджету — позначка «перевищення» зникає', async () => {
+    const { id } = await submit({ amount: 4000, overReason: 'треба' });
+    await api(L, 'editOperation', 'm1', id, { description: 'інший опис' });
+    expect((await op(id)).over).toBe(1);
+    await api(L, 'editOperation', 'm1', id, { amount: 40 });
+    expect(await op(id)).toMatchObject({ amount: 40, over: 0, over_reason: '' });
+  });
+
+  it('фото, зайняте обірваною спробою, за 2 хвилини знову можна подати; уже подане — ні', async () => {
+    const fid = 'mine' + 'x'.repeat(20), photo = { hasReceipt: true, receiptUrls: [`https://drive.google.com/file/d/${fid}/view`] };
+    await withGoogle({ files: { [fid]: { id: fid, name: 'a.jpg', mimeType: 'image/jpeg', size: '1000', parents: ['rec1'], appProperties: { zm: 'm1', zb: L } } } });
+    await env.DB.prepare("INSERT INTO receipts (file_id, ministry_id, by_email, name, status, created_at) VALUES (?, 'm1', ?, 'a', 'used', ?)").bind(fid, L, Date.now()).run();
+    expect((await submit(photo)).error).toMatch(/за 2 хвилини/);
+    const old = () => env.DB.prepare('UPDATE receipts SET created_at = created_at - 180000').run();
+    await old();
+    expect((await submit(photo)).id).toBeTruthy();
+    await old();
+    expect((await submit(photo)).error).toMatch(/вже використано/);
+  });
+
+  it('позначки бухгалтера в таблиці переживають зміну запису, а видалення очищає рядок', async () => {
+    const sh = makeSheet(); await withGoogle({ spreadsheets: { sheet1: sh } });
+    const { id } = await submit({}); await drain('m1');
+    const c = sh.sheets['Листопад'].cells, row = Object.keys(c).find(k => c[k].v === id).split(':')[0];
+    c[row + ':8'] = { v: '✓ бухгалтер' }; c[row + ':9'] = { v: '₴ бухгалтер' };
+    await api(L, 'editOperation', 'm1', id, { description: 'папір А4' }); await drain('m1');
+    expect([4, 8, 9, 10].map(k => c[`${row}:${k}`].v)).toEqual(['папір А4', '✓ бухгалтер', '₴ бухгалтер', id]);
+    await api(L, 'cancelOperation', 'm1', id); await drain('m1');
+    expect([4, 8, 9, 10].map(k => c[`${row}:${k}`].v)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('очищена таблиця служінь не вимикає всіх; адмін бачить один запис про це', async () => {
+    env.SETTINGS_SPREADSHEET_ID = 'set1';
+    const cells = { '1:0': { v: 'Назва' }, '1:1': { v: 'Посилання на папку' }, '1:2': { v: 'Пошти' } };
+    await withGoogle({ spreadsheets: { set1: { sheets: { S: { gid: 1, cells } }, updates: [] } } });
+    await expect(syncSettings(env)).rejects.toThrow(/не застосовано/);
+    await expect(syncSettings(env)).rejects.toThrow(/не застосовано/);
+    const r = await env.DB.prepare("SELECT SUM(active) a, (SELECT COUNT(*) FROM ministry_emails) e, (SELECT COUNT(*) FROM stat_errors WHERE fn = 'syncSettings') s FROM ministries").first();
+    expect(r).toEqual({ a: 3, e: 4, s: 1 });
+  });
+});

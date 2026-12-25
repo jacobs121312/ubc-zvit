@@ -145,6 +145,7 @@ async function syncOp(env, sheet, id) {
   const name = monthName(o.date), sid = await sheet.sheetId(name);
   let blk = await sheet.block(name);
   let idx = blk.rows.findIndex(v => String((v || [])[10] || '').trim() === o.id);
+  const known = idx >= 0;
   if (idx < 0 && o.deleted_at) return; // і так немає в таблиці
   const requests = [];
   let row;
@@ -164,11 +165,11 @@ async function syncOp(env, sheet, id) {
       row = row - 1;
     }
   }
-  requests.push({ updateCells: {
-    rows: [{ values: rowCells(o, urls) }],
-    fields: 'userEnteredValue,note,textFormatRuns',
-    start: { sheetId: sid, rowIndex: row - 1, columnIndex: 0 },
-  } });
+  const cells = rowCells(o, urls);
+  const put = (values, columnIndex) => requests.push({ updateCells: { rows: [{ values }],
+    fields: 'userEnteredValue,note,textFormatRuns', start: { sheetId: sid, rowIndex: row - 1, columnIndex } } });
+  // «Перевірено» й «Відшкодовано» (I, J) у наявному рядку ставить бухгалтер — їх не чіпаємо.
+  if (known && !o.deleted_at) { put(cells.slice(0, 8), 0); put(cells.slice(10), 10); } else put(cells, 0);
   if (!o.deleted_at) { // дата — як дата (лише колонка A, щоб не чіпати формат сум)
     requests.push({ repeatCell: { range: { sheetId: sid, startRowIndex: row - 1, endRowIndex: row, startColumnIndex: 0, endColumnIndex: 1 },
       cell: { userEnteredFormat: { numberFormat: { type: 'DATE', pattern: 'dd.mm.yyyy' } } }, fields: 'userEnteredFormat.numberFormat' } });

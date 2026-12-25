@@ -8,6 +8,8 @@ import { enqueue, kick } from './mirror.js';
 
 const BAD_RECEIPT = 'Фото чека не знайдено серед завантажених. Додайте фото ще раз.';
 const receiptProps = (ministry, email) => ({ zm: ministry.id, zb: email });
+/** Фото, зайняте спробою, що обірвалася (витрати з ним немає), через цей час можна подати знову. */
+const CLAIM_MS = 2 * 60e3;
 const opKey = (ministry, opId) => (/^[\w-]{8,64}$/.test(String(opId || '')) ? `${ministry.id}:${opId}` : '');
 
 /** Сума у валюті → гривні за курсом НБУ на дату витрати; оригінал зберігається в orig. */
@@ -111,8 +113,14 @@ async function claimUploads(env, urls, ministry, email, item) {
   try {
     for (const f of metas) {
       const r = await env.DB.prepare(`INSERT INTO receipts (file_id, ministry_id, by_email, name, status, created_at)
-        VALUES (?, ?, ?, ?, 'used', ?) ON CONFLICT (file_id) DO NOTHING`).bind(f.id, ministry.id, email, f.name, now).run();
-      if (!r.meta.changes) throw Object.assign(new UserError('Це фото чека вже використано в іншій витраті.'), { photoUsed: true });
+        VALUES (?1, ?2, ?3, ?4, 'used', ?5) ON CONFLICT (file_id) DO UPDATE SET created_at = excluded.created_at
+        WHERE receipts.created_at < ?5 - ?6 AND NOT EXISTS (SELECT 1 FROM op_receipts o WHERE o.file_id = receipts.file_id)`)
+        .bind(f.id, ministry.id, email, f.name, now, CLAIM_MS).run();
+      if (!r.meta.changes) {
+        const linked = await env.DB.prepare('SELECT 1 FROM op_receipts WHERE file_id = ? LIMIT 1').bind(f.id).first();
+        throw Object.assign(new UserError(linked ? 'Це фото чека вже використано в іншій витраті.'
+          : 'Фото чека ще зайняте попередньою спробою. Надішліть ще раз за 2 хвилини.'), { photoUsed: true });
+      }
       claimed.push(f.id);
     }
   } catch (e) {
@@ -331,16 +339,21 @@ export async function editOperation(ctx, ministryId, id, changes) {
     if (avail - item.amount < -0.005) {
       if (!item.overReason && !o.over) throw new UserError('Нова сума перевищує залишок бюджету категорії. Поясніть, чому перевищено.');
       over = true; overReason = item.overReason || overReason;
+    } else if (item.amount !== o.amount || item.category.trim() !== o.category.trim()) {
+      over = false; overReason = ''; // нова сума вже в межах бюджету
     }
   }
-  const was = opSummary(o);
+  // Суму чи дату змінено — перерахунок з валюти вже не про цей запис; старий лишається в історії змін.
+  const orig = o.orig && item.amount === o.amount && item.date === o.date ? o.orig : null;
+  const fx = o.orig && !orig ? JSON.parse(o.orig) : null;
+  const was = opSummary(o) + (fx ? ` (${fx.amount} ${fx.currency} × ${fx.rate})` : '');
   const line = `Змінено: ${email}, ${stamp()}. Було: ${was}`;
   const n = { ...o, date: item.date, amount: item.amount, category: advance ? '' : item.category, description: item.description,
     vendor: advance ? '' : item.vendor };
   await env.DB.batch([
-    env.DB.prepare(`UPDATE ops SET date = ?, amount = ?, category = ?, description = ?, vendor = ?, no_receipt_reason = ?, over = ?, over_reason = ?,
+    env.DB.prepare(`UPDATE ops SET date = ?, amount = ?, category = ?, description = ?, vendor = ?, no_receipt_reason = ?, over = ?, over_reason = ?, orig = ?,
       note = CASE WHEN note = '' THEN ? ELSE note || char(10) || ? END WHERE id = ?`).bind(n.date, n.amount, n.category, n.description, n.vendor,
-      advance ? '' : item.noReceiptReason, over ? 1 : 0, overReason, line, line, o.id),
+      advance ? '' : item.noReceiptReason, over ? 1 : 0, overReason, orig, line, line, o.id),
     logEntry(env, ministry.id, email, 'Зміна', `${monthName(o.date)}. Було: ${was}. Стало: ${opSummary(n)}`),
     enqueue(env, ministry.id, 'upsert_op', { id: o.id }),
   ]);
