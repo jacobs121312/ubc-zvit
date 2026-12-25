@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-WRkVlKs9av5dpt5dq+H1YmPDxq82wQhU1qSXeE8K+e4=' 'sha256-gTvMwFdrGxWej348Txb2Kbku4Lkd2oj4FcVrBGtjKdY='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-CqxMyqJj7TCc17wZKu/u9jbFYE1wP2UgPfoSpZ6ZrGs=' 'sha256-WRkVlKs9av5dpt5dq+H1YmPDxq82wQhU1qSXeE8K+e4=' 'sha256-PF80pvHL5d6kkd0Idf9E7Yt+xSF8veWZbTgjEiJjJQI='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/ https://*.workers.dev https://api.budget.ubchurch.lviv.ua; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Звіт по витратах · УБЦ</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
@@ -545,7 +545,7 @@
 
     @media print {
       body { background: #fff !important; color: #000; }
-      .tabbar, .dock, .sub-side, #ministryBlock, .logout, .theme-btn, .refresh, .head-btns, .hist-tools, .op-actions, .op-more, .chk,
+      .tabbar, .dock, .sub-side, #ministryBlock, .logout, .theme-btn, .refresh, .head-btns, .hist-tools, .op-actions, .op-more, .op-photo, .chk,
       .invite-bar, .adm-tools, .adm-head, .links, #histMore, .people, .chart { display: none !important; }
       .card, .kpi { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; }
       .op { break-inside: avoid; }
@@ -1259,7 +1259,7 @@
     <div id="admDetail" class="hidden"></div>
   </div>
 </main>
-<div class="ver" id="ver">версія 25.12.2026 · 01:50</div>
+<div class="ver" id="ver">версія 25.12.2026 · 02:08</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -3007,25 +3007,28 @@
     box.classList.toggle('hidden', !all.length); // місце під підказки стале: поля нижче не стрибають, поки людина пише
     box.innerHTML = hit.slice(0, 3).map(x => `<button type="button" data-v="${esc(x.name)}" aria-pressed="${x.key === v}">${esc(x.name)}</button>`).join('');
   }
+  /** Категорію підставив сайт, а не людина: показуємо це й можемо змінити разом із магазином. */
+  function setCatAuto(card, on) { card.catAuto = on; card.el.querySelector('.catHint').textContent = on ? '· як минулого разу' : ''; }
   /** Постачальник знайомий — ставимо його категорію, якщо людина ще не обрала свою. */
   function autoCategory(card) {
     const sel = card.el.querySelector('.category'), v = card.el.querySelector('.vendor').value.trim().toLowerCase();
     if (card.split || card.advance || (sel.value && !card.catAuto)) return;
     const known = vendors().find(x => x.key === v), cat = known && categories.find(c => c.name.trim() === known.cat);
-    if (!cat || sel.value === cat.name) return;
-    sel.value = cat.name; card.catAuto = true;
-    card.el.querySelector('.catHint').textContent = '· як минулого разу';
+    if (!cat && !card.catAuto || cat && sel.value === cat.name) return;
+    sel.value = cat ? cat.name : ''; // магазин змінили на незнайомий — чужу категорію не лишаємо
+    setCatAuto(card, !!cat);
     clearFieldErr(sel); drawCats(card);
   }
 
   /** Така сама витрата ще раз: лишається вписати суму й додати чек. */
   function repeatOp(o) {
     setTab('submit'); setPaused(false);
-    let c = cards.length === 1 && isEmpty(cards[0]) && !cards[0].advance ? cards[0] : null;
-    if (c) openCard(c); else c = addCard();
+    // Порожню картку міняємо на чисту: у ній могли лишитися «Чека немає», причина чи поділ на категорії.
+    if (cards.length === 1 && isEmpty(cards[0]) && !hasPhotos(cards[0])) cards.splice(0)[0].el.remove();
+    const c = addCard(); openCard(c);
     const q = s => c.el.querySelector(s);
     q('.description').value = o.description || ''; q('.vendor').value = o.vendor || '';
-    fillSelect(q('.category'), o.category); c.catAuto = false;
+    fillSelect(q('.category'), o.category);
     q('.qrHint').textContent = `Минулого разу — ${uah(o.expense)}`;
     drawCats(c); drawVendors(c); checkOver(); renumber(); saveDraftSoon();
     if (cards.length > 1) c.el.scrollIntoView({ block: 'start' });
@@ -3047,8 +3050,10 @@
     }
     renumber();
   }
+  /** Фото вже вибрано — навіть якщо воно ще обробляється й до card.files не дійшло. */
+  const hasPhotos = c => c.files.length > 0 || c.el.classList.contains('has-files');
   function leaveForm() {
-    const blank = c => isEmpty(c) && !c.advance && !['.reason', '.category', '.overReason'].some(s => c.el.querySelector(s).value.trim());
+    const blank = c => isEmpty(c) && !hasPhotos(c) && !c.advance && !['.reason', '.category', '.overReason'].some(s => c.el.querySelector(s).value.trim());
     if (cards.every(blank)) { cards.splice(0).forEach(c => c.el.remove()); addCard(); saveDraftSoon(); }
     else { saveDraft(); setPaused(true); }
     clearMsg($('msg')); toTop();
@@ -3057,7 +3062,7 @@
   function syncForm() {
     clearTimeout(formTimer);
     formTimer = setTimeout(() => {
-      if (!draftReady) return;
+      if (!draftReady || skipPop) return; // крок назад ще триває — popstate викличе нас знову
       const open = document.body.classList.contains('filling'), step = !!(history.state && history.state.form);
       if (open && !step && matchMedia('(max-width: 899px)').matches) history.pushState({ form: true }, '');
       else if (!open && step) { skipPop = true; history.back(); }
@@ -3152,7 +3157,7 @@
     el.querySelector('.cats').onclick = ev => {
       const b = ev.target.closest('button[data-cat]'); if (!b) return;
       const sel = el.querySelector('.category');
-      sel.value = b.dataset.cat; card.catAuto = false; el.querySelector('.catHint').textContent = '';
+      sel.value = b.dataset.cat; setCatAuto(card, false);
       sel.dispatchEvent(new Event('change', { bubbles: true }));
       const now = [...el.querySelectorAll('.cats button')].find(x => x.dataset.cat === sel.value); if (now) now.focus({ preventScroll: true });
     };
@@ -3467,7 +3472,7 @@
   }
   function serializeCard(c) {
     const q = s => c.el.querySelector(s);
-    return { opId: c.opId, advance: c.advance, split: c.split, splits: c.split ? splitsOf(c) : [],
+    return { opId: c.opId, catAuto: !!c.catAuto, advance: c.advance, split: c.split, splits: c.split ? splitsOf(c) : [],
       date: q('.dateText').value, amount: q('.amount').value, currency: q('.currency').value, category: q('.category').value,
       description: q('.description').value, vendor: q('.vendor').value, noReceipt: q('.noReceipt').checked,
       reason: q('.reason').value, advNote: q('.advNote').value, overReason: q('.overReason').value, files: c.files };
@@ -3491,7 +3496,7 @@
       q('.dateText').value = s.date || ''; syncDays(c.el);
       q('.amount').value = s.amount || '';
       if ([...q('.currency').options].some(o => o.value === s.currency)) q('.currency').value = s.currency;
-      fillSelect(q('.category'), s.category);
+      fillSelect(q('.category'), s.category); setCatAuto(c, !!s.catAuto && !!q('.category').value);
       q('.description').value = s.description || ''; q('.vendor').value = s.vendor || '';
       q('.noReceipt').checked = !!s.noReceipt; q('.noReceipt').dispatchEvent(new Event('change'));
       q('.reason').value = s.reason || ''; q('.advNote').value = s.advNote || ''; q('.overReason').value = s.overReason || '';

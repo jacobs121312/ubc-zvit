@@ -26,11 +26,13 @@ const server = createServer((req, res) => {
 });
 
 const CAT = '3401 Події/заходи ';
+const OLD = { id: 'old1', month: 'Жовтень', date: '2026-10-05', income: 0, expense: 777, category: CAT.trim(), description: 'Стара витрата', vendor: 'Епіцентр',
+  receipt: '', noReceiptReason: '', needsReceipt: true, status: 'submitted', by: 'test@ubchurch.lviv.ua', over: false, deletable: false, editable: false };
 function answer(fn) {
   switch (fn) {
     case 'getInitData': return { email: 'test@ubchurch.lviv.ua', isAdmin: false, ministries: [{ id: 'm1', name: 'Тестове служіння' }], order: null,
       minDate: '2020-10-01', maxDate: '2099-09-30', currencies: ['UAH', 'USD', 'EUR'], editWindowH: 24 };
-    case 'getCategories': return { categories: [{ name: CAT, plan: 5000, spent: 0, left: 5000 }], balance: { amount: 0, month: 'Жовтень' }, months: [], ops: [] };
+    case 'getCategories': return { categories: [{ name: CAT, plan: 5000, spent: 777, left: 4223 }], balance: { amount: 0, month: 'Жовтень' }, months: [], ops: [OLD] };
     case 'submitExpenses': return { results: [{ month: 'Жовтень', row: 0, id: 'op1', ids: ['op1'], receiptUrls: [] }] };
     default: return { ok: true };
   }
@@ -119,7 +121,14 @@ async function check(cdp, base, view) {
       await press('#cards .pickNone', 'кнопка «Без чека»', false);
     }
     await type('#cards .amount', '123,45', 'поле «Сума»');
+    // знайомий магазин підставляє категорію, незнайомий — прибирає підставлену
+    const vendor = v => js(`(() => { const e = document.querySelector('#cards .vendor'); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelector('#cards .category').value; })()`);
+    if (await vendor('Епіцентр') !== CAT) throw new Error('знайомий магазин не підставив категорію');
+    if (await vendor('Епіцентр К') !== '') throw new Error('після зміни магазину лишилася чужа категорія');
+    await vendor('');
     await press('#cards .cats button', 'плитка категорії');
+    if (await vendor('Інший') !== CAT) throw new Error('магазин змінив категорію, яку вибрала людина');
+    await vendor('');
     await type('#cards .description', 'перевірка сторінки', 'поле «Що це»');
     await type('#cards .vendor', 'Тест', 'поле «Постачальник»');
     if (!view.mobile) await js(`document.querySelector('#cards .noReceipt').click()`);
@@ -141,6 +150,23 @@ async function check(cdp, base, view) {
     if (!(await js(`document.querySelectorAll('#cards .card, #cards > *').length > 0 && !document.querySelector('#cards .amount').value`))) throw new Error('після подання форма не очистилася');
     if (view.mobile && !(await point('#cards .shoot'))) throw new Error('після подання не видно кнопку камери');
     await until(`!document.querySelector('.folding')`, 'анімація не завершилася');
+    // «Повторити»: дані старої витрати, але без суми й без залишків попередньої картки
+    await js(`document.querySelector('#toast').classList.remove('show')`);
+    if (view.mobile) await press('#cards .pickNone', 'кнопка «Без чека» вдруге', false);
+    else await js(`document.querySelector('#cards .noReceipt').click()`);
+    await js(`document.querySelector('#cards .reason').value = 'стара причина'; document.querySelector('#recent [data-act=repeat]').click()`);
+    const rep = await js(`['.description', '.vendor', '.category', '.amount', '.reason'].map(q => document.querySelector('#cards ' + q).value).join('|') + document.querySelector('#cards .noReceipt').checked + document.querySelectorAll('#cards > *').length`);
+    if (rep !== `Стара витрата|Епіцентр|${CAT}||false1`) throw new Error('«Повторити» заповнило не те: ' + rep);
+    if (view.mobile) { // «Назад», поки фото ще обробляється: картка з фото не зникає
+      step = '«Назад» під час обробки фото';
+      await js(`document.querySelector('#cards .remove').click()`);
+      await until(`!document.body.classList.contains('filling') && !(history.state && history.state.form)`, 'форма не закрилася');
+      await js(`(async () => { const c = document.createElement('canvas'); c.width = 1500; c.height = 2000; c.getContext('2d').fillRect(9, 9, 900, 900);
+        const b = await new Promise(r => c.toBlob(r, 'image/jpeg')), d = new DataTransfer(), i = document.querySelector('#cards .cam');
+        d.items.add(new File([b], 'a.jpg', { type: 'image/jpeg' })); i.files = d.files; i.dispatchEvent(new Event('change')); leaveForm(); })()`);
+      await until(`document.querySelectorAll('#cards .thumb').length === 1`, 'фото зникло після «Назад»');
+      if (!(await js(`document.body.classList.contains('paused')`))) throw new Error('картка з фото не чекає на головній');
+    }
     const bug = calls.find(c => c.fn === 'reportClient');
     if (bug) problems.push('сторінка сповістила про збій: ' + JSON.stringify(bug.args));
   };
